@@ -94,6 +94,9 @@ details p{margin:.6em 0 0}
 .wish[disabled]{opacity:.45;cursor:not-allowed}
 .count{font-family:var(--mono);font-weight:600;font-size:clamp(34px,3.6vw,60px);line-height:1}
 .count small{font-size:.36em;color:var(--muted);font-weight:500}
+.lab{display:grid;gap:4px;font-weight:600;font-size:.86em;margin-bottom:.8em}
+.lab input,.lab textarea{font:inherit;font-weight:400;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.5em .65em;width:100%}
+.post{margin:0;white-space:pre-wrap;font-family:var(--mono);font-size:.72em;line-height:1.5;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .out li{border-style:dashed;background:transparent;color:var(--muted)}
 @media (min-width:861px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
 .wish{font-size:.84em;padding:.32em .6em} .msg{font-size:.92em;padding:14px 18px} .wishes{gap:6px} .side{gap:12px}
@@ -111,6 +114,7 @@ var D = {
     "Thanks for taking this on. People keep falling asleep on our night buses and missing their stops. One man has woken up in Spandau three times this month, and he lives in Friedrichshain.",
     "We need something that wakes passengers before their stop. It can't cost more than €10 a passenger: the innovation budget went on the anniversary party. No smartphones, please, half of them are dead by 3 am. It mustn't bother the other passengers, the drivers have enough to do, and it has to survive a Saturday night. Tourists use these buses too, and at 4 am half the bus is standing, and most of it is absolutely hammered.",
     "Nothing that people have to hand back: we tried that with umbrellas. My director would like it to win a design award, and it should be yellow. Could we have it by Christmas?"],
+  scene: "A design for Berlin's night buses: a way to wake sleeping passengers just before their stop.",
   pick: 6,
   wishes: ["Costs less than €10 per passenger", "Works without a smartphone", "Doesn't disturb other passengers", "No extra work for the driver",
     "Resistant to vandalism", "Works for tourists who speak no German", "Works for people who are absolutely hammered", "Works for passengers who are standing",
@@ -120,7 +124,11 @@ var MIN = 3, MIN2 = 5;   // three minutes to agree the brief, five to design
 var KEY = "write-the-brief:example", S, tick = null, app = document.getElementById("app");
 function esc(s){return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
-function fresh(){return {stage:"choose", picked:[], deadline:null, deadline2:null}}
+function fresh(){return {stage:"choose", picked:[], deadline:null, deadline2:null, team:"", idea:""}}
+function post(){   // what the group pastes into the Moodle forum: a picture prompt the teacher (or the group) can give to an image maker as it is
+  return "TEAM: " + (S.team.trim() || "(no name)") + "\n\nMake one clear, realistic picture of this design in use. No text or labels in the picture.\n\n" + D.scene
+    + "\n\nOur design: " + S.idea.trim() + "\n\nIt must:\n" + S.picked.map(function(i){return "- " + D.wishes[i]}).join("\n");
+}
 function load(){try{var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.stage && Array.isArray(s.picked)) return s}catch(e){} return fresh()}
 function paintClock(){
   var el = document.getElementById("clock"); if(!el) return;
@@ -146,10 +154,22 @@ function render(){
       + '<div class="side"><div class="card"><h2>What design solution would you suggest?</h2>'
       + '<p style="margin:0">' + words(MIN2).charAt(0).toUpperCase() + words(MIN2).slice(1) + ' minutes. Then pitch it in 45 seconds: what it is, and how it meets your six.</p></div>'
       + (S.deadline2 ? '<div id="clock" class="clock"></div>' : '<div class="row"><button class="btn big" data-go="clock2">Start ' + words(MIN2) + ' minutes</button></div>')
+      + '<div class="row"><button class="btn" data-go="send">We\'ve pitched: see it as a picture</button></div>'
       + '<div><div class="kicker" style="margin-bottom:8px">Left out</div><ol class="reqs out">' + out.map(li).join("") + '</ol></div>'
       + '<div class="row"><button class="btn ghost" data-go="choose">Change the brief</button><button class="btn ghost" data-go="again">Start again</button></div></div></div>';
   }
+  if(S.stage === "send"){
+    var ready = S.idea.trim().length >= 20;
+    h = '<div class="kicker">Write the Brief</div><h1>' + esc(D.name) + '</h1><div class="grid"><div class="side"><div class="card"><h2>See it as a picture</h2>'
+      + '<p>Describe your design in two sentences: what it is, and what a passenger sees or feels. Then copy it and paste it into the Moodle forum.</p>'
+      + '<label class="lab">Team name<input id="team" maxlength="40" value="' + esc(S.team) + '"></label>'
+      + '<label class="lab">Our design, in two sentences<textarea id="idea" rows="4" maxlength="500">' + esc(S.idea) + '</textarea></label>'
+      + '<div class="row"><button class="btn big" data-go="copy" id="copy"' + (ready ? "" : " disabled") + '>Copy for the Moodle forum</button><span id="copied" class="foot"></span></div></div>'
+      + '<div class="row"><button class="btn ghost" data-go="brief">Back to the brief</button><button class="btn ghost" data-go="again">Start again</button></div></div>'
+      + '<div><div class="kicker" style="margin-bottom:8px">What you will paste</div><pre id="post" class="post"></pre></div></div>';
+  }
   app.innerHTML = h;
+  if(S.stage === "send") document.getElementById("post").textContent = post();
   if((S.stage === "choose" && S.deadline) || (S.stage === "brief" && S.deadline2)){paintClock(); tick = setInterval(paintClock, 500)}
 }
 app.addEventListener("click", function(e){
@@ -160,11 +180,25 @@ app.addEventListener("click", function(e){
   else if(go === "clock2"){S.deadline2 = Date.now() + MIN2 * 60000}
   else if(go === "brief"){if(S.picked.length !== D.pick) return; S.stage = "brief"; keep = false}
   else if(go === "choose"){S.stage = "choose"; keep = false}
+  else if(go === "send"){S.stage = "send"; keep = false}
+  else if(go === "copy"){
+    var txt = post(), done = function(){document.getElementById("copied").textContent = "Copied. Now paste it into the forum."};
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function(){fallback(txt); done()}); else {fallback(txt); done()}
+    return;
+  }
   else if(go === "again"){S = fresh(); keep = false}
   else return;
   save(); var y = window.scrollY; render(); window.scrollTo(0, keep ? y : 0);
 });
-S = load(); render();
+function fallback(txt){var t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try{document.execCommand("copy")}catch(e){} t.remove()}
+app.addEventListener("input", function(e){
+  if(e.target.id !== "team" && e.target.id !== "idea") return;
+  S[e.target.id] = e.target.value; save();
+  document.getElementById("post").textContent = post();
+  document.getElementById("copy").disabled = S.idea.trim().length < 20;
+  document.getElementById("copied").textContent = "";
+});
+S = load(); if(typeof S.idea !== "string"){S.idea = ""; S.team = ""} render();
 </script>
 </body>
 </html>
