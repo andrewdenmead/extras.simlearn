@@ -7,7 +7,7 @@
 <title>The Impossible Brief</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* A client's brief pinned to a board: six numbered requirements down the left, the clock and three sealed hints on the right.
+/* A client's brief pinned to a board: six numbered wishes down the left, each with a promise button, the clock and three sealed hints on the right.
    Built for a projector first (large type, one screen per stage), and it folds to one column on a phone. */
 :root{
   --bg:#EDF0F2; --paper:#FFFFFF; --ink:#16202A; --muted:#56626E; --line:#D3DAE0;
@@ -45,8 +45,11 @@ p{margin:0 0 .7em;max-width:64ch}
 ol.reqs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 ol.reqs li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.55em .8em}
 ol.reqs .n{font-family:var(--mono);font-weight:600;color:var(--accent);font-size:1.1em;min-width:1.3em;text-align:center}
+ol.reqs li.picked{border-color:var(--accent);background:var(--tint)}
+.pick{border:1px solid var(--line);background:transparent;border-radius:9px;padding:.4em .75em;font-size:.8em;font-weight:600;white-space:nowrap}
+.pick.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
 ol.reqs li.dropped{border-style:dashed;background:transparent}
-ol.reqs li.dropped .t{text-decoration:line-through;color:var(--muted)}
+ol.reqs li.dropped .t{color:var(--muted)}
 ol.reqs li.met{border-color:var(--good)}
 ol.reqs li.unmet{border-color:var(--bad)}
 @media (max-width:560px){ol.reqs li{grid-template-columns:auto minmax(0,1fr)} ol.reqs li > :nth-child(3){grid-column:2;justify-self:start}}
@@ -100,30 +103,29 @@ var EXAMPLE = {
     "Each seat keeps its own stop.", "Nothing leaves the bus."]
 };
 var Q = new URLSearchParams(location.search), SLUG = (Q.get("set") || "").toLowerCase(), TEACHER = Q.has("teacher");
-var FREE = Q.get("hints") === "free", MINUTES = Math.min(20, Math.max(0, parseInt(Q.get("minutes"), 10) || 0));
+var MINUTES = Math.min(20, Math.max(0, parseInt(Q.get("minutes"), 10) || 0));
 var D = null, S = null, tick = null, KEY = "impossible-brief:" + (SLUG || "example");
 var app = document.getElementById("app");
 function esc(s){return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
-function fresh(){return {stage:"intro", deadline:null, timer:true, dropped:null, hints:[false,false,false], verdict:{}}}
-function load(){try{var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.stage && Array.isArray(s.hints)) return s}catch(e){} return fresh()}
-function cost(){return FREE ? 0 : (D.hint_cost == null ? 1 : D.hint_cost)}
+function fresh(){return {stage:"intro", deadline:null, timer:true, picked:[], hints:[false,false,false], verdict:{}}}
+function load(){try{var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.stage && Array.isArray(s.hints) && Array.isArray(s.picked)) return s}catch(e){} return fresh()}
 function mins(){return MINUTES || D.minutes || 6}
 function valid(d){return d && typeof d.name === "string" && typeof d.story === "string" && Array.isArray(d.requirements) && d.requirements.length === 6
   && Array.isArray(d.hints) && d.hints.length === 3 && typeof d.challenge === "string" && typeof d.approach === "string"}
 
 function reqList(mode){   // mode: "read" | "design" | "pitch" | "result"
   return '<ol class="reqs">' + D.requirements.map(function(t, i){
-    var dropped = S.dropped === i, v = S.verdict[i], cls = dropped ? "dropped" : (mode !== "read" && mode !== "design" && v ? v : "");
-    var right = "";
-    if(mode === "design") right = '<button class="btn ghost small" data-drop="' + i + '" aria-pressed="' + dropped + '">' + (dropped ? "Dropped: take it back" : "Drop this one") + '</button>';
-    else if(dropped && mode !== "read") right = '<span class="tag">Dropped on purpose</span>';
-    else if(mode === "pitch") right = '<span class="vd"><button class="m' + (v === "met" ? " on" : "") + '" data-v="met" data-i="' + i + '" aria-pressed="' + (v === "met") + '">Met</button><button class="u' + (v === "unmet" ? " on" : "") + '" data-v="unmet" data-i="' + i + '" aria-pressed="' + (v === "unmet") + '">Not met</button></span>';
-    else if(mode === "result") right = '<span class="tag">' + (v === "met" ? "Met" : "Not met") + '</span>';
+    var on = S.picked.indexOf(i) >= 0, v = S.verdict[i], cls = "", right = "";
+    if(mode === "design"){cls = on ? "picked" : ""; right = '<button class="pick' + (on ? " on" : "") + '" data-pick="' + i + '" aria-pressed="' + on + '">' + (on ? "✓ We promise" : "Promise this") + '</button>'}
+    else if(mode !== "read" && !on){cls = "dropped"; right = '<span class="tag">Not promised</span>'}
+    else if(mode === "pitch"){cls = v || ""; right = '<span class="vd"><button class="m' + (v === "met" ? " on" : "") + '" data-v="met" data-i="' + i + '" aria-pressed="' + (v === "met") + '">Kept</button><button class="u' + (v === "unmet" ? " on" : "") + '" data-v="unmet" data-i="' + i + '" aria-pressed="' + (v === "unmet") + '">Broken</button></span>'}
+    else if(mode === "result"){cls = v; right = '<span class="tag">' + (v === "met" ? "Kept" : "Broken") + '</span>'}
     return '<li class="' + cls + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(t) + '</span>' + right + '</li>';
   }).join("") + '</ol>';
 }
 function head(){return '<div class="kicker">The Impossible Brief</div><h1>' + esc(D.name) + '</h1>'}
+function need(){return D.min_promises || 4}
 function clockText(){
   if(!S.timer || !S.deadline) return "";
   var left = Math.ceil((S.deadline - Date.now()) / 1000);
@@ -135,43 +137,42 @@ function paintClock(){
   var t = clockText();
   if(t === "over"){el.className = "clock over"; el.textContent = "Time to pitch"} else {el.className = "clock"; el.textContent = t}
 }
-function hintsOpen(){return S.hints.filter(Boolean).length}
+var RULE = "The client wants six things, and you can't deliver them all. Choose the ones you promise, at least ";
 
 function render(){
   clearInterval(tick);
   if(TEACHER) return renderTeacher();
-  var h = "";
+  var h = "", n = S.picked.length;
   if(S.stage === "intro"){
     h = head() + '<div class="grid"><div><p class="story">' + esc(D.story) + '</p>'
-      + '<p class="rule">Meet as many requirements as you can. You may drop one on purpose. Be ready to show how the rest work.</p>'
+      + '<p class="rule">' + RULE + need() + '. A promise you keep scores a point. A promise you break loses one.</p>'
       + '<div class="row"><button class="btn big" data-go="start">Start the ' + mins() + ' minutes</button><button class="btn ghost" data-go="notimer">Start without a clock</button></div></div>'
-      + '<div>' + reqList("read") + '</div></div>'
-      + '<p class="foot">Groups of two to four. Three hints are waiting if you get stuck: each one costs ' + (cost() ? cost() + " point" + (cost() > 1 ? "s" : "") : "nothing") + '. You pitch out loud; nothing is written down.</p>';
+      + '<div><div class="kicker" style="margin-bottom:8px">The client wants</div>' + reqList("read") + '</div></div>'
+      + '<p class="foot">Groups of two to four. You pitch out loud; nothing is written down. Three hints are waiting if you get stuck.</p>';
   } else if(S.stage === "design"){
-    var c = cost();
-    h = head() + '<div class="grid"><div><p class="story">' + esc(D.story) + '</p>' + reqList("design")
-      + '<p class="foot">Drop one requirement at most. You can change your mind until you pitch.</p></div>'
+    h = head() + '<div class="grid"><div><p class="story">' + esc(D.story) + '</p><div class="kicker" style="margin-bottom:8px">The client wants · you promise ' + n + '</div>' + reqList("design")
+      + '<p class="foot">Promise at least ' + need() + '. You can change your promises until you pitch.</p></div>'
       + '<div class="side">' + (S.timer ? '<div id="clock" class="clock" aria-live="off"></div>' : "")
-      + '<div><div class="kicker" style="margin-bottom:8px">Hints · ' + (3 - hintsOpen()) + ' unopened</div><div class="hints">'
+      + '<div><div class="kicker" style="margin-bottom:8px">Stuck? Hints</div><div class="hints">'
       + D.hints.map(function(x, i){return S.hints[i]
           ? '<div class="hint open"><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p></div>'
-          : '<div class="hint"><h3>' + esc(x.title) + '</h3><div><button class="btn ghost small" data-hint="' + i + '">Open' + (c ? ": costs " + c + " point" + (c > 1 ? "s" : "") : "") + '</button></div></div>'}).join("")
-      + '</div></div><button class="btn big" data-go="pitch">We\'re ready to pitch</button></div></div>';
+          : '<div class="hint"><h3>' + esc(x.title) + '</h3><div><button class="btn ghost small" data-hint="' + i + '">Open</button></div></div>'}).join("")
+      + '</div></div><button class="btn big" data-go="pitch"' + (n >= need() ? "" : " disabled") + '>We\'re ready to pitch</button>'
+      + (n >= need() ? "" : '<p class="foot" style="margin:0">' + (need() - n) + ' more to promise first.</p>') + '</div></div>';
   } else if(S.stage === "pitch"){
-    var kept = D.requirements.map(function(_, i){return i}).filter(function(i){return i !== S.dropped});
-    var done = kept.every(function(i){return S.verdict[i]});
+    var done = S.picked.every(function(i){return S.verdict[i]});
     h = head() + '<div class="grid"><div><div class="card" style="margin-bottom:14px"><h2>Pitch it: 45 seconds</h2>'
-      + '<p style="margin:0">The group next to you is the client (or one of you, if nobody is free). Clients: test each requirement against what you heard, then say <b>Met</b> or <b>Not met</b>. The team may fix a weak spot out loud before you decide.</p></div>'
+      + '<p style="margin:0">The group next to you is the client (or one of you, if nobody is free). Clients: for each promise, did the idea you heard keep it? Say <b>Kept</b> or <b>Broken</b>. The team may fix a weak spot out loud before you decide.</p></div>'
       + reqList("pitch") + '</div>'
       + '<div class="side"><div><div class="kicker" style="margin-bottom:8px">The client asks</div><div class="client">' + esc(D.challenge) + '</div></div>'
       + '<div class="row"><button class="btn big" data-go="result"' + (done ? "" : " disabled") + '>Show the score</button><button class="btn ghost" data-go="design">Back to the brief</button></div>'
-      + (done ? "" : '<p class="foot" style="margin:0">Every requirement you kept needs a verdict first.</p>') + '</div></div>';
+      + (done ? "" : '<p class="foot" style="margin:0">Every promise needs a verdict first.</p>') + '</div></div>';
   } else {
-    var met = 0; D.requirements.forEach(function(_, i){if(i !== S.dropped && S.verdict[i] === "met") met++});
-    var n = hintsOpen(), pts = Math.max(0, met - n * cost()), ok = met >= 5;
-    h = head() + '<div class="grid"><div class="side"><div><div class="score">' + pts + '<small> / 6 challenge points</small></div>'
-      + '<div class="sum" style="margin-top:10px"><span>' + met + ' of 6 requirements met</span><span>' + n + ' hint' + (n === 1 ? "" : "s") + (cost() ? "" : " (free)") + '</span>' + (S.dropped != null ? '<span>1 dropped on purpose</span>' : "") + '</div></div>'
-      + '<div><span class="badge ' + (ok ? "yes" : "no") + '">' + (ok ? "Brief met" : "Brief not met yet") + '</span> <span class="foot">The brief is met with five requirements or more, with or without hints.</span></div>'
+    var kept = 0; S.picked.forEach(function(i){if(S.verdict[i] === "met") kept++});
+    var broken = n - kept, pts = kept - broken;
+    h = head() + '<div class="grid"><div class="side"><div><div class="score">' + (pts < 0 ? "−" + (-pts) : pts) + '<small> point' + (pts === 1 ? "" : "s") + '</small></div>'
+      + '<div class="sum" style="margin-top:10px"><span>' + n + ' promised</span><span>' + kept + ' kept</span><span>' + broken + ' broken</span></div></div>'
+      + '<div><span class="badge ' + (broken ? "no" : "yes") + '">' + (broken ? "The client has questions" : n === 6 ? "The impossible brief, delivered" : "Every promise kept") + '</span></div>'
       + '<details><summary>One possible approach</summary><p>' + esc(D.approach) + '</p><p class="foot" style="margin-top:.6em">Yours doesn\'t have to look like this. It is one way that works.</p></details>'
       + '<div class="row"><button class="btn ghost" data-go="pitch">Change the verdicts</button><button class="btn ghost" data-go="again">Start again</button></div></div>'
       + '<div>' + reqList("result") + '</div></div>';
@@ -184,11 +185,11 @@ function renderTeacher(){
   app.innerHTML = '<div class="kicker">The Impossible Brief · for the teacher</div><h1>' + esc(D.name) + '</h1>'
     + '<div class="grid"><div class="side"><div class="card"><h2>How to run it (about ten minutes)</h2><ol class="teach">'
     + '<li>Groups of two to four, one phone or laptop per group, or the whole class from the projector. <a href="' + esc(link) + '">Open the students\' page</a>.</li>'
-    + '<li>Read the brief aloud, then start the clock: six minutes to invent a solution. Groups may drop one requirement and open hints (a point each).</li>'
-    + '<li>Each group pitches for 45 seconds to the group next to it. The listening group is the client, asks the client\'s question below and gives the verdicts.</li>'
-    + '<li>On the projector: two or three groups pitch, and the class calls Met or Not met for each requirement.</li>'
+    + '<li>Read the brief aloud, then start the clock: six minutes to invent a solution. Groups choose which of the client\'s six wishes they promise to deliver, at least four. Hints are free.</li>'
+    + '<li>Each group pitches for 45 seconds to the group next to it. The listening group is the client, asks the client\'s question below and says Kept or Broken for each promise. A kept promise is a point; a broken one loses a point.</li>'
+    + '<li>On the projector: two or three groups pitch, and the class calls Kept or Broken for each promise.</li>'
     + '<li>Nothing is written down. The points are a game score only.</li></ol>'
-    + '<p class="foot" style="margin:0">Add <code>&amp;hints=free</code> to the students\' link for hints that cost nothing, or <code>&amp;minutes=8</code> for a longer clock.</p></div>'
+    + '<p class="foot" style="margin:0">Add <code>&amp;minutes=8</code> to the students\' link for a longer clock.</p></div>'
     + '<div class="card"><h2>The client\'s question</h2><p style="margin:0" class="client">' + esc(D.challenge) + '</p></div>'
     + '<div class="card"><h2>One possible approach</h2><p style="margin:0">' + esc(D.approach) + '</p></div></div>'
     + '<div><ol class="reqs">' + D.requirements.map(function(t, i){return '<li style="grid-template-columns:auto minmax(0,1fr)"><span class="n">' + (i + 1) + '</span><span><span class="t">' + esc(t) + '</span>'
@@ -199,11 +200,11 @@ app.addEventListener("click", function(e){
   var b = e.target.closest("button"); if(!b || b.disabled) return;
   var go = b.getAttribute("data-go");
   if(go === "start" || go === "notimer"){S.stage = "design"; S.timer = go === "start"; S.deadline = Date.now() + mins() * 60000}
-  else if(go === "pitch"){S.stage = "pitch"; if(S.dropped != null) delete S.verdict[S.dropped]}
+  else if(go === "pitch"){if(S.picked.length < need()) return; S.stage = "pitch"}
   else if(go === "design"){S.stage = "design"}
   else if(go === "result"){S.stage = "result"}
-  else if(go === "again"){if(!confirm("Start again? This clears the hints and verdicts.")) return; S = fresh()}
-  else if(b.hasAttribute("data-drop")){var i = +b.getAttribute("data-drop"); S.dropped = S.dropped === i ? null : i; delete S.verdict[i]}
+  else if(go === "again"){if(!confirm("Start again? This clears your promises and the verdicts.")) return; S = fresh()}
+  else if(b.hasAttribute("data-pick")){var i = +b.getAttribute("data-pick"), at = S.picked.indexOf(i); if(at >= 0) S.picked.splice(at, 1); else {S.picked.push(i); S.picked.sort()} delete S.verdict[i]}
   else if(b.hasAttribute("data-hint")){S.hints[+b.getAttribute("data-hint")] = true}
   else if(b.hasAttribute("data-v")){var k = +b.getAttribute("data-i"), v = b.getAttribute("data-v"); if(S.verdict[k] === v) delete S.verdict[k]; else S.verdict[k] = v}
   else return;

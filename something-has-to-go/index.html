@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Something Has to Go</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* A price list and a budget that won't stretch: tick what you buy and watch the money left, in one large figure.
+   Then the people you left out answer back, and you get one swap. Built for a projector first; one column on a phone. */
+:root{
+  --bg:#EDF0F2; --paper:#FFFFFF; --ink:#16202A; --muted:#56626E; --line:#D3DAE0;
+  --accent:#1C5D7C; --on:#FFFFFF; --good:#2F7D58; --bad:#B4402F; --warn:#B7791F; --tint:#E3EEF4;
+  --serif:Literata,Georgia,serif; --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10161C; --paper:#18212A; --ink:#E3E9EF; --muted:#98A4B0; --line:#2B3642;
+  --accent:#72B5D8; --on:#0D1418; --good:#5DBE8E; --bad:#EE8573; --warn:#E3B04B; --tint:#1D2C38; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:clamp(17px,.75vw + 11px,24px);line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.app{max-width:1320px;margin:0 auto;padding:20px max(18px,env(safe-area-inset-right,0px)) 40px max(18px,env(safe-area-inset-left,0px))}
+.kicker{font-family:var(--mono);font-size:.62em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,3.4vw,56px);line-height:1.05;margin:.15em 0 .35em;text-wrap:balance}
+h2{font-family:var(--serif);font-weight:600;font-size:1.25em;margin:0 0 .4em}
+p{margin:0 0 .7em;max-width:64ch}
+.story{font-size:1.08em;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.side{display:grid;gap:16px}
+.btn{border:0;border-radius:12px;padding:.6em 1.1em;font-weight:600;background:var(--accent);color:var(--on);line-height:1.2}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.big{font-size:1.1em;padding:.75em 1.4em}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.foot{font-size:.72em;color:var(--muted)}
+ul.plain{margin:0;padding-left:1.1em;display:grid;gap:.25em}
+.judges{display:grid;gap:8px}
+.judge{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.55em .8em}
+.judge b{display:block}
+.judge span{color:var(--muted);font-size:.88em}
+
+/* the price list */
+.list{display:grid;gap:7px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:.45em .8em}
+.item .box{width:1.5em;height:1.5em;border:2px solid var(--muted);border-radius:7px;display:grid;place-items:center;font-weight:700;line-height:1;color:transparent}
+.item .lab{font-weight:600;line-height:1.2}
+.item .hint{display:block;font-weight:400;color:var(--muted);font-size:.8em}
+.item .price{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item.on{border-color:var(--accent);background:var(--tint)}
+.item.on .box{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.item.no{opacity:.5;cursor:not-allowed}
+.item .chg{grid-column:2 / -1;font-family:var(--mono);font-size:.66em;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.item .chg.out{color:var(--bad)} .item .chg.in{color:var(--good)}
+.left{font-family:var(--mono);font-weight:600;font-size:clamp(40px,4.6vw,80px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.left small{display:block;font-family:var(--sans);font-size:.24em;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:.5em;line-height:1.3}
+.msg{font-weight:600;min-height:1.5em}
+.stick{display:none}
+@media (max-width:860px){.stick{display:flex;justify-content:space-between;align-items:baseline;gap:12px;position:sticky;top:0;z-index:2;background:var(--bg);padding:.45em 0 .5em;font-weight:600}
+  .stick b{font-family:var(--mono);font-size:1.4em;font-variant-numeric:tabular-nums}}
+
+/* reactions */
+.res{display:grid;gap:10px}
+.jr{background:var(--paper);border:2px solid var(--line);border-left-width:8px;border-radius:12px;padding:.6em .85em}
+.jr.yes{border-left-color:var(--good)} .jr.no{border-left-color:var(--bad)}
+.jr .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.jr .nm{font-weight:600}
+.jr .st{font-family:var(--mono);font-size:.68em;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.jr.yes .st{color:var(--good)} .jr.no .st{color:var(--bad)}
+.jr .was{color:var(--muted);font-weight:500}
+.jr blockquote{margin:.3em 0 0;font-family:var(--serif);font-size:1.06em;line-height:1.35}
+.jr blockquote + blockquote{margin-top:.25em}
+.count{font-family:var(--mono);font-weight:600;font-size:clamp(40px,4.6vw,80px);line-height:1}
+.count small{font-size:.32em;color:var(--muted);font-weight:500}
+.verdict{font-family:var(--serif);font-size:1.3em;font-weight:600;line-height:1.2}
+.verdict.pass{color:var(--good)} .verdict.fail{color:var(--bad)}
+details{border:1px solid var(--line);border-radius:12px;padding:.7em .9em;background:var(--paper)}
+summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.8em;margin-top:.7em}
+th,td{border-bottom:1px solid var(--line);padding:.35em .4em;text-align:left;vertical-align:top}
+.teach li{margin-bottom:.45em}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+/* The built-in example. A set from ?set=<slug> (sets/<slug>.json) has the same shape.
+   A judge is on board when at least `need` of the things they want have been bought. */
+var EXAMPLE = {
+  name: "Airline Under Pressure",
+  story: "Lumen Air has €10 million to make its short flights better, and a list of ideas that costs twice that. Four groups of passengers will react to your plan. The board will back it only if at least three of the four are on board.",
+  currency: "€", budget: 10000000, pass: 3,
+  items: [
+    {id: "spare", label: "Two spare aircraft", hint: "far fewer delays and cancellations", price: 4000000},
+    {id: "fares", label: "Fares 10 per cent lower", hint: "on every route", price: 3500000},
+    {id: "bag", label: "A free suitcase", hint: "one checked bag in every ticket", price: 2500000},
+    {id: "city", label: "City airports", hint: "land close to town, not an hour away", price: 3000000},
+    {id: "flex", label: "Free changes", hint: "move or cancel a flight without a fee", price: 2000000},
+    {id: "legs", label: "More legroom", hint: "one row of seats fewer", price: 2500000},
+    {id: "wifi", label: "Free wifi on board", hint: "", price: 1500000},
+    {id: "kids", label: "Families board first", hint: "and sit together at no charge", price: 1000000}],
+  judges: [
+    {name: "Business travellers", why: "Out in the morning, home the same night.", need: 2, happy: "On time and close to town. That's all we ask.",
+     wants: [{item: "spare", miss: "One late flight and the whole day's meetings are gone."}, {item: "city", miss: "An hour in a taxi at each end is not a day trip."}, {item: "wifi", miss: "Ninety minutes without email, twice a day."}]},
+    {name: "Students", why: "Counting every euro, and in no hurry.", need: 2, happy: "Cheap and comfortable enough. We'll book.",
+     wants: [{item: "fares", miss: "The coach takes nine hours, but it costs half as much."}, {item: "bag", miss: "The suitcase costs more than the seat."}, {item: "wifi", miss: "Three hours with nothing to watch."}]},
+    {name: "Families", why: "Two children, four suitcases, plans that change.", need: 2, happy: "We might even enjoy the journey.",
+     wants: [{item: "bag", miss: "Four suitcases at €40 each. We'll drive."}, {item: "flex", miss: "One child with a temperature and we lose four tickets."}, {item: "kids", miss: "Our six-year-old was given a seat eleven rows away from us."}]},
+    {name: "Weekend travellers", why: "Friday evening out, Sunday evening back, twenty times a year.", need: 2, happy: "That makes the weekend longer. We're in.",
+     wants: [{item: "city", miss: "By the time we reach the centre, Friday night is over."}, {item: "flex", miss: "When Friday's meeting runs late, the ticket is lost."}, {item: "legs", miss: "Twenty weekends a year with our knees against the seat in front."}]}]
+};
+var Q = new URLSearchParams(location.search), SLUG = (Q.get("set") || "").toLowerCase(), TEACHER = Q.has("teacher");
+var D = null, S = null, KEY = "something-has-to-go:" + (SLUG || "example"), app = document.getElementById("app");
+function esc(s){return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
+function fresh(){return {stage:"intro", a:[], first:null, b:null, done:false}}
+function load(){try{var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.stage && Array.isArray(s.a)) return s}catch(e){} return fresh()}
+function valid(d){return d && typeof d.name === "string" && typeof d.budget === "number" && Array.isArray(d.items) && d.items.length >= 4 && Array.isArray(d.judges) && d.judges.length >= 2
+  && d.items.every(function(x){return x.id && typeof x.price === "number"}) && d.judges.every(function(j){return Array.isArray(j.wants) && j.wants.length})}
+function money(n){
+  var c = D.currency || "€";
+  if(Math.abs(n) >= 1000000 && n % 100000 === 0) return c + (n / 1000000) + " million";
+  return c + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+function item(id){for(var i = 0; i < D.items.length; i++) if(D.items[i].id === id) return D.items[i]; return null}
+function cost(sel){return sel.reduce(function(t, id){return t + item(id).price}, 0)}
+function has(sel, id){return sel.indexOf(id) >= 0}
+function got(j, sel){return j.wants.filter(function(w){return has(sel, w.item)}).length}
+function onBoard(j, sel){return got(j, sel) >= (j.need || 2)}
+function countOn(sel){return D.judges.filter(function(j){return onBoard(j, sel)}).length}
+function affordable(sel){var left = D.budget - cost(sel); return D.items.filter(function(x){return !has(sel, x.id) && x.price <= left})}
+function swap(a, b){return {out: a.filter(function(id){return !has(b, id)}), into: b.filter(function(id){return !has(a, id)})}}
+function head(){return '<div class="kicker">Something Has to Go</div><h1>' + esc(D.name) + '</h1>'}
+function judgesHTML(){return '<div class="judges">' + D.judges.map(function(j){return '<div class="judge"><b>' + esc(j.name) + '</b><span>' + esc(j.why) + '</span></div>'}).join("") + '</div>'}
+function listHTML(sel, base){
+  var left = D.budget - cost(sel), sw = base ? swap(base, sel) : null;
+  return '<div class="list">' + D.items.map(function(x){
+    var on = has(sel, x.id), no = !on && x.price > left, chg = "";
+    if(base && !no && !on && !has(base, x.id) && sw.into.length >= 1) no = true;                  // one in at most
+    if(base && on && has(base, x.id) && sw.out.length >= 1) no = true;        // one out at most
+    if(sw && has(sw.out, x.id)) chg = '<span class="chg out">Taken out</span>';
+    if(sw && has(sw.into, x.id)) chg = '<span class="chg in">Put in</span>';
+    return '<button class="item' + (on ? " on" : "") + (no ? " no" : "") + '" data-item="' + esc(x.id) + '" aria-pressed="' + on + '"' + (no ? " disabled" : "") + '>'
+      + '<span class="box">✓</span><span class="lab">' + esc(x.label) + (x.hint ? '<span class="hint">' + esc(x.hint) + '</span>' : "") + '</span><span class="price">' + money(x.price) + '</span>' + chg + '</button>';
+  }).join("") + '</div>';
+}
+function reactions(sel, before){
+  return '<div class="res">' + D.judges.map(function(j){
+    var ok = onBoard(j, sel), was = before ? onBoard(j, before) : ok;
+    var lines = ok ? [j.happy] : j.wants.filter(function(w){return !has(sel, w.item)}).map(function(w){return w.miss});
+    return '<div class="jr ' + (ok ? "yes" : "no") + '"><div class="top"><span class="nm">' + esc(j.name) + '</span><span class="st">' + (ok ? "On board" : "Not on board")
+      + (before && was !== ok ? ' <span class="was">(' + (ok ? "won over" : "lost") + ')</span>' : "") + '</span></div>'
+      + lines.map(function(t){return '<blockquote>“' + esc(t) + '”</blockquote>'}).join("") + '</div>';
+  }).join("") + '</div>';
+}
+function wantsTable(){
+  return '<table>' + D.judges.map(function(j){return '<tr><td><b>' + esc(j.name) + '</b></td><td>' + j.wants.map(function(w){return esc(item(w.item).label)}).join(" · ")
+    + '<br><span class="foot">on board with ' + (j.need || 2) + ' of these ' + j.wants.length + '</span></td></tr>'}).join("") + '</table>';
+}
+function render(){
+  if(TEACHER) return renderTeacher();
+  var h = "", pass = D.pass || D.judges.length - 1, n = D.judges.length;
+  if(S.stage === "intro"){
+    h = head() + '<div class="grid"><div class="side"><p class="story" style="margin:0">' + esc(D.story) + '</p>'
+      + '<ul class="plain"><li>Spend the money: tick what you buy until it runs out.</li><li>Then hear from the people you disappointed.</li><li>You get one swap: one thing out, one thing in.</li></ul>'
+      + '<div class="row"><button class="btn big" data-go="first">See the price list</button></div>'
+      + '<p class="foot" style="margin:0">Groups of two to four, about eight minutes. Before anything is ticked, say who it is for, and what you can no longer afford because of it.</p></div>'
+      + '<div><div class="kicker" style="margin-bottom:8px">Who will react to your plan</div>' + judgesHTML() + '</div></div>';
+  } else if(S.stage === "first" || S.stage === "revise"){
+    var rev = S.stage === "revise", sel = rev ? S.b : S.a, left = D.budget - cost(sel), more = affordable(sel), sw = rev ? swap(S.first, sel) : null;
+    var msg = rev ? (sw.out.length || sw.into.length ? (sw.out.length ? "Out: " + esc(item(sw.out[0]).label) + ". " : "") + (sw.into.length ? "In: " + esc(item(sw.into[0]).label) + "." : "Now put one thing in, if you like.") : "Take one thing out, then put one thing in.")
+      : (!sel.length ? "Nothing bought yet." : more.length ? "You can still afford " + esc(more[0].label.charAt(0).toLowerCase() + more[0].label.slice(1)) + "." : "That's the money spent.");
+    h = head() + '<div class="grid"><div><div class="stick"><span>Left to spend</span><b>' + money(left) + '</b></div>' + listHTML(sel, rev ? S.first : null) + '</div><div class="side">'
+      + (rev ? '<div class="card"><h2>One swap</h2><p style="margin:0">One thing out, one thing in, and it has to fit the money. You won\'t hear the new reactions until you lock the plan.</p></div>' : "")
+      + '<div class="left">' + money(left) + '<small>left of ' + money(D.budget) + '</small></div><div class="msg">' + msg + '</div>'
+      + (rev
+        ? '<div class="row"><button class="btn big" data-go="lock">' + (sw.out.length || sw.into.length ? "Lock the final plan" : "Keep our first plan") + '</button>'
+          + '<button class="btn ghost" data-go="restore"' + (sw.out.length || sw.into.length ? "" : " disabled") + '>Undo the swap</button><button class="btn ghost" data-go="seen">Read the reactions again</button></div>'
+        : '<div class="row"><button class="btn big" data-go="see"' + (!sel.length || more.length ? " disabled" : "") + '>Hear the reactions</button></div>')
+      + '<details><summary>Who is reacting?</summary><div style="margin-top:.6em">' + judgesHTML() + '</div></details></div></div>';
+  } else if(S.stage === "seen"){
+    var c = countOn(S.first);
+    h = head() + '<div class="grid"><div>' + reactions(S.first, null) + '</div><div class="side">'
+      + '<div class="count">' + c + '<small> of ' + n + ' on board</small></div>'
+      + '<div class="verdict ' + (c >= pass ? "pass" : "fail") + '">' + (c === n ? "Everyone is on board." : c >= pass ? "Enough to go ahead. Can you get all " + n + "?" : "You need " + pass + " of the " + n + ".") + '</div>'
+      + '<p style="margin:0">You get one swap: one thing out, one thing in. Whoever wanted the thing you take out will notice.</p>'
+      + '<div class="row"><button class="btn big" data-go="revise">Make the swap</button><button class="btn ghost" data-go="keep">Keep it as it is</button></div></div></div>';
+  } else {
+    var c1 = countOn(S.first), c2 = countOn(S.b), s2 = swap(S.first, S.b);
+    h = head() + '<div class="grid"><div>' + reactions(S.b, S.first) + '</div><div class="side">'
+      + '<div class="kicker">Final plan · ' + (s2.out.length || s2.into.length ? (s2.out.length ? "out: " + esc(item(s2.out[0]).label) : "") + (s2.out.length && s2.into.length ? " · " : "") + (s2.into.length ? "in: " + esc(item(s2.into[0]).label) : "") : "first plan kept") + '</div>'
+      + '<div class="count">' + c2 + '<small> of ' + n + ' on board' + (c1 !== c2 ? " (first plan: " + c1 + ")" : "") + '</small></div>'
+      + '<div class="verdict ' + (c2 >= pass ? "pass" : "fail") + '">' + (c2 === n ? "Everyone is on board." : c2 >= pass ? "It goes ahead." : "Not enough of them are on board.") + '</div>'
+      + '<div class="card"><h2>Talk about it</h2><ul class="plain"><li>Who did your first plan leave out? Did you know when you made it?</li><li>What did the swap cost, and who paid for it?</li><li>That is a trade-off: what you gain, what it costs, and who it costs.</li></ul></div>'
+      + '<details><summary>Who wanted what</summary>' + wantsTable() + '<p class="foot" style="margin:.7em 0 0">Invented people with invented wishes, for a game.</p></details>'
+      + '<div class="row"><button class="btn ghost" data-go="again">Play again</button></div></div></div>';
+  }
+  app.innerHTML = h;
+}
+function allPlans(){     // every way to spend until nothing else is affordable
+  var out = [], n = D.items.length;
+  for(var m = 1; m < (1 << n); m++){
+    var sel = []; for(var i = 0; i < n; i++) if(m & (1 << i)) sel.push(D.items[i].id);
+    if(cost(sel) <= D.budget && !affordable(sel).length) out.push({sel: sel, on: countOn(sel)});
+  }
+  return out.sort(function(a, b){return b.on - a.on});
+}
+function renderTeacher(){
+  var plans = allPlans(), n = D.judges.length, all = plans.filter(function(p){return p.on === n}), pass = plans.filter(function(p){return p.on >= (D.pass || n - 1)});
+  var link = location.pathname + (SLUG ? "?set=" + encodeURIComponent(SLUG) : "");
+  app.innerHTML = '<div class="kicker">Something Has to Go · for the teacher</div><h1>' + esc(D.name) + '</h1>'
+    + '<div class="grid"><div class="side"><div class="card"><h2>How to run it (about eight minutes)</h2><ol class="teach">'
+    + '<li>Groups of two to four around one phone or laptop, or the whole class from the projector. <a href="' + esc(link) + '">Open the students\' page</a>.</li>'
+    + '<li>Three or four minutes to spend the money. They know who will react, but not what each group wants.</li>'
+    + '<li><b>Hear the reactions</b> shows who is on board, and what the others say about what is missing.</li>'
+    + '<li>One swap, one thing out and one in, without hearing the new reactions first. Then the final plan and three questions to talk about.</li>'
+    + '<li>Not for a week with a budget simulation: the sim already does this.</li></ol></div>'
+    + '<div class="card"><h2>Who wants what</h2>' + wantsTable() + '</div></div>'
+    + '<div class="side"><div class="card"><h2>How hard is it?</h2><p>There are ' + plans.length + ' ways to spend the money until nothing else fits. ' + pass.length + ' of them bring at least ' + (D.pass || n - 1) + ' groups on board, and ' + all.length + (all.length === 1 ? ' brings all ' : ' bring all ') + n + '.</p></div>'
+    + '<div class="card"><h2>Plans that bring everyone on board</h2><ul class="plain">' + all.slice(0, 4).map(function(p){return '<li>' + p.sel.map(function(id){return esc(item(id).label)}).join(" · ") + ' (' + money(cost(p.sel)) + ')</li>'}).join("") + '</ul></div></div></div>';
+}
+app.addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b || b.disabled) return;
+  var go = b.getAttribute("data-go"), keep = false;
+  if(b.hasAttribute("data-item")){
+    if(S.stage !== "first" && S.stage !== "revise") return;
+    var sel = S.stage === "revise" ? S.b : S.a, id = b.getAttribute("data-item"), k = sel.indexOf(id);
+    if(k >= 0) sel.splice(k, 1); else if(item(id).price <= D.budget - cost(sel)) sel.push(id); else return;
+    keep = true;
+  }
+  else if(go === "first"){S.stage = "first"}
+  else if(go === "see"){if(S.first || !S.a.length || affordable(S.a).length) return; S.first = S.a.slice(); S.b = S.a.slice(); S.stage = "seen"}
+  else if(go === "seen"){S.stage = "seen"}
+  else if(go === "revise"){S.stage = "revise"}
+  else if(go === "restore"){S.b = S.first.slice(); keep = true}
+  else if(go === "keep"){S.b = S.first.slice(); S.stage = "final"; S.done = true}
+  else if(go === "lock"){var sw = swap(S.first, S.b); if(S.done || sw.out.length > 1 || sw.into.length > 1 || cost(S.b) > D.budget) return; S.stage = "final"; S.done = true}
+  else if(go === "again"){if(!confirm("Play again? This clears your plan.")) return; S = fresh(); S.stage = "first"}
+  else return;
+  save(); var y = window.scrollY; render(); window.scrollTo(0, keep ? y : 0);
+});
+function boot(d, note){
+  D = d; S = load(); document.title = d.name + " · Something Has to Go";
+  render();
+  if(note) app.insertAdjacentHTML("afterbegin", '<p class="card" style="border-color:var(--warn)">' + esc(note) + '</p>');
+}
+if(SLUG && /^[a-z0-9-]+$/.test(SLUG)){
+  fetch("sets/" + SLUG + ".json").then(function(r){if(!r.ok) throw 0; return r.json()}).then(function(d){if(!valid(d)) throw 0; boot(d)})
+    .catch(function(){KEY = "something-has-to-go:example"; boot(EXAMPLE, "We couldn't find the set “" + SLUG + "”, so here is the example.")});
+} else boot(EXAMPLE);
+</script>
+</body>
+</html>

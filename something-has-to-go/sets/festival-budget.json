@@ -1,0 +1,139 @@
+{
+ "name": "Festival on a Budget",
+ "story": "Saltmarsh Weekend, a music festival for 12,000 people, finally has a sponsor. The sponsor's £180,000 will pay for about half of the wish list. Four groups will react to what you buy, and the council lets the festival go ahead only if at least three of them are on board.",
+ "currency": "£",
+ "budget": 180000,
+ "pass": 3,
+ "items": [
+  {
+   "id": "tickets",
+   "label": "Cheaper tickets",
+   "hint": "£15 off every weekend ticket",
+   "price": 60000
+  },
+  {
+   "id": "headliner",
+   "label": "A bigger headline act",
+   "hint": "a name people travel for",
+   "price": 80000
+  },
+  {
+   "id": "name",
+   "label": "The sponsor's name everywhere",
+   "hint": "on the stages, the wristbands and the cups",
+   "price": 20000
+  },
+  {
+   "id": "show",
+   "label": "Sound, lights and screens",
+   "hint": "a show that looks and sounds big",
+   "price": 50000
+  },
+  {
+   "id": "buses",
+   "label": "Late buses home",
+   "hint": "every half hour until 2 am",
+   "price": 30000
+  },
+  {
+   "id": "quiet",
+   "label": "Quiet after midnight and a clean-up crew",
+   "hint": "sound limits, litter teams, the field put right",
+   "price": 40000
+  },
+  {
+   "id": "water",
+   "label": "Free water and more toilets",
+   "hint": "no forty-minute queues",
+   "price": 20000
+  },
+  {
+   "id": "stage",
+   "label": "A second stage",
+   "hint": "room for twelve more local bands",
+   "price": 40000
+  }
+ ],
+ "judges": [
+  {
+   "name": "Fans",
+   "why": "They pay for the ticket and stand in the field.",
+   "need": 2,
+   "happy": "We're coming, and we're bringing friends.",
+   "wants": [
+    {
+     "item": "tickets",
+     "miss": "£150 for a weekend in a field? We'll watch the clips online."
+    },
+    {
+     "item": "water",
+     "miss": "Forty minutes in the queue for the toilets. Never again."
+    },
+    {
+     "item": "buses",
+     "miss": "The last bus left before the last song."
+    }
+   ]
+  },
+  {
+   "name": "The sponsor",
+   "why": "A soft-drinks brand that wants to be seen and remembered.",
+   "need": 2,
+   "happy": "That is money well spent.",
+   "wants": [
+    {
+     "item": "name",
+     "miss": "We paid for all of this, and nobody will know."
+    },
+    {
+     "item": "headliner",
+     "miss": "No big name, no cameras. What exactly are we sponsoring?"
+    },
+    {
+     "item": "show",
+     "miss": "On video it looks like a village fête."
+    }
+   ]
+  },
+  {
+   "name": "The performers",
+   "why": "They want to sound good and to play to a full field.",
+   "need": 2,
+   "happy": "Put us down for next year.",
+   "wants": [
+    {
+     "item": "show",
+     "miss": "Half the field couldn't hear us."
+    },
+    {
+     "item": "stage",
+     "miss": "One stage means no room for anyone new."
+    },
+    {
+     "item": "headliner",
+     "miss": "Without a big name, we play to an empty field at four in the afternoon."
+    }
+   ]
+  },
+  {
+   "name": "The neighbours",
+   "why": "They live 400 metres from the main stage.",
+   "need": 2,
+   "happy": "We can live with that.",
+   "wants": [
+    {
+     "item": "buses",
+     "miss": "No late buses, so 3,000 people walk past our houses at 1 am."
+    },
+    {
+     "item": "quiet",
+     "miss": "Music until two, and the litter is still in our hedges on Wednesday."
+    },
+    {
+     "item": "water",
+     "miss": "With too few toilets, guess whose gardens get used."
+    }
+   ]
+  }
+ ]
+}
