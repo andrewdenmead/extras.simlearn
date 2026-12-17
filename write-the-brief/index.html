@@ -134,11 +134,11 @@ function render(){
   if(S.stage === "choose"){
     h += '<div class="grid"><div class="side"><div><p class="from">' + esc(D.from) + '</p><div class="msg">' + D.message.map(function(p){return '<p>' + esc(p) + '</p>'}).join("") + '</div></div>'
       + '<p class="rule" style="margin:0">The client wants twelve things. A good brief has ' + words(D.pick) + '.<br>Decide which ' + words(D.pick) + ' your solution MUST do.</p>'
-      + (S.deadline ? '<div id="clock" class="clock"></div>' : '<div class="row"><button class="btn ghost" data-go="clock">Start ' + words(MIN) + ' minutes</button></div>') + '</div>'
+      + '</div>'
       + '<div class="side"><div class="count">' + n + '<small> of ' + D.pick + ' chosen</small></div><div class="wishes">'
       + D.wishes.map(function(w, i){var on = S.picked.indexOf(i) >= 0;
           return '<button class="wish' + (on ? " on" : "") + '" data-w="' + i + '" aria-pressed="' + on + '"' + (!on && n >= D.pick ? " disabled" : "") + '><span class="n">' + (i + 1) + '</span><span>' + esc(w) + '</span></button>'}).join("")
-      + '</div><div class="row"><button class="btn big" data-go="brief"' + (n === D.pick ? "" : " disabled") + '>That\'s our brief</button></div></div></div>';
+      + '</div><div class="row"><button class="btn big" data-go="brief"' + (n === D.pick ? "" : " disabled") + '>That\'s our brief</button>' + (S.deadline ? "" : '<button class="btn ghost" data-go="clock">Start ' + words(MIN) + ' minutes</button>') + '</div>' + (S.deadline ? '<div id="clock" class="clock"></div>' : "") + '</div></div>';
   } else {
     var li = function(i){return '<li><span class="n">' + (i + 1) + '</span><span class="t">' + esc(D.wishes[i]) + '</span></li>'};
     var out = D.wishes.map(function(_, i){return i}).filter(function(i){return S.picked.indexOf(i) < 0});
