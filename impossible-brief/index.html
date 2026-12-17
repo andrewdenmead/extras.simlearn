@@ -121,7 +121,7 @@ function render(){
   var h;
   if(S.stage === "brief"){
     h = head() + '<div class="grid"><div><p class="story">' + esc(D.story) + '</p>'
-      + '<p class="rule">You may sacrifice ONE requirement.<br>You have ' + mins() + ' minutes.</p>'
+      + '<p class="rule">You may sacrifice ONE requirement.<br>You have ' + (['zero','one','two','three','four','five','six','seven','eight','nine','ten'][mins()] || mins()) + ' minutes.</p>'
       + (S.deadline ? '<div id="clock" class="clock"></div><div class="row" style="margin-top:16px"><button class="btn big" data-go="pitch">Time to pitch</button></div>'
                     : '<div class="row"><button class="btn big" data-go="start">Start the clock</button><button class="btn ghost" data-go="pitch">Skip to the pitch</button></div>')
       + '</div><div><div class="kicker" style="margin-bottom:8px">Your solution must</div>' + reqs() + '</div></div>';
