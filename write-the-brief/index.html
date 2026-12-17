@@ -116,16 +116,16 @@ var D = {
     "Resistant to vandalism", "Works for tourists who speak no German", "Works for people who are absolutely hammered", "Works for passengers who are standing",
     "Nothing to carry or hand back", "Wins a design award", "Is yellow", "Ready by Christmas"]
 };
-var Q = new URLSearchParams(location.search), MIN = Math.min(20, Math.max(0, parseInt(Q.get("minutes"), 10) || 0)) || 6;
+var MIN = 3, MIN2 = 5;   // three minutes to agree the brief, five to design
 var KEY = "write-the-brief:example", S, tick = null, app = document.getElementById("app");
 function esc(s){return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
-function fresh(){return {stage:"choose", picked:[], deadline:null}}
+function fresh(){return {stage:"choose", picked:[], deadline:null, deadline2:null}}
 function load(){try{var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.stage && Array.isArray(s.picked)) return s}catch(e){} return fresh()}
 function paintClock(){
   var el = document.getElementById("clock"); if(!el) return;
-  var left = Math.ceil((S.deadline - Date.now()) / 1000);
-  if(left <= 0){el.className = "clock over"; el.textContent = "Time's up"} else {el.className = "clock"; el.textContent = Math.floor(left / 60) + ":" + ("0" + left % 60).slice(-2)}
+  var left = Math.ceil(((S.stage === "choose" ? S.deadline : S.deadline2) - Date.now()) / 1000);
+  if(left <= 0){el.className = "clock over"; el.textContent = S.stage === "choose" ? "Time's up" : "Time to pitch"} else {el.className = "clock"; el.textContent = Math.floor(left / 60) + ":" + ("0" + left % 60).slice(-2)}
 }
 function words(n){return ["no","one","two","three","four","five","six","seven","eight"][n] || n}
 function render(){
@@ -143,21 +143,21 @@ function render(){
     var li = function(i){return '<li><span class="n">' + (i + 1) + '</span><span class="t">' + esc(D.wishes[i]) + '</span></li>'};
     var out = D.wishes.map(function(_, i){return i}).filter(function(i){return S.picked.indexOf(i) < 0});
     h += '<div class="grid"><div><div class="kicker" style="margin-bottom:8px">The brief · your solution must</div><ol class="reqs">' + S.picked.map(li).join("") + '</ol></div>'
-      + '<div class="side"><div class="card"><h2>Now defend it</h2><ul style="margin:0;padding-left:1.1em;display:grid;gap:.35em">'
-      + '<li>Find a group with a different brief. Which of your six would they cut, and why are they wrong?</li>'
-      + '<li>Which of the things you left out will the client complain about first?</li>'
-      + '<li>Which requirement makes the designer\'s job hardest?</li></ul></div>'
+      + '<div class="side"><div class="card"><h2>What design solution would you suggest?</h2>'
+      + '<p style="margin:0">' + words(MIN2).charAt(0).toUpperCase() + words(MIN2).slice(1) + ' minutes. Then pitch it in 45 seconds: what it is, and how it meets your six.</p></div>'
+      + (S.deadline2 ? '<div id="clock" class="clock"></div>' : '<div class="row"><button class="btn big" data-go="clock2">Start ' + words(MIN2) + ' minutes</button></div>')
       + '<div><div class="kicker" style="margin-bottom:8px">Left out</div><ol class="reqs out">' + out.map(li).join("") + '</ol></div>'
       + '<div class="row"><button class="btn ghost" data-go="choose">Change the brief</button><button class="btn ghost" data-go="again">Start again</button></div></div></div>';
   }
   app.innerHTML = h;
-  if(S.stage === "choose" && S.deadline){paintClock(); tick = setInterval(paintClock, 500)}
+  if((S.stage === "choose" && S.deadline) || (S.stage === "brief" && S.deadline2)){paintClock(); tick = setInterval(paintClock, 500)}
 }
 app.addEventListener("click", function(e){
   var b = e.target.closest("button"); if(!b || b.disabled) return;
   var go = b.getAttribute("data-go"), keep = true;
   if(b.hasAttribute("data-w")){var i = +b.getAttribute("data-w"), at = S.picked.indexOf(i); if(at >= 0) S.picked.splice(at, 1); else if(S.picked.length < D.pick){S.picked.push(i); S.picked.sort(function(a, c){return a - c})}}
   else if(go === "clock"){S.deadline = Date.now() + MIN * 60000}
+  else if(go === "clock2"){S.deadline2 = Date.now() + MIN2 * 60000}
   else if(go === "brief"){if(S.picked.length !== D.pick) return; S.stage = "brief"; keep = false}
   else if(go === "choose"){S.stage = "choose"; keep = false}
   else if(go === "again"){S = fresh(); keep = false}
