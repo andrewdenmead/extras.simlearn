@@ -1,0 +1,36 @@
+{
+ "name": "The Town Decides",
+ "story": "Marlby, a town of 30,000, has £1 million to spend and has promised that residents, not councillors, will decide how. Last time, 200 people came to a meeting and the bowls club won. Your team has six minutes to design a fairer way to decide.",
+ "requirements": [
+  "Nobody needs a smartphone or the internet to take part.",
+  "Taking part takes less than ten minutes.",
+  "Nobody can have their say twice.",
+  "No passport or ID card is needed: many residents have neither.",
+  "A club with 300 members cannot decide the result by itself.",
+  "The result is known within two weeks."
+ ],
+ "hints": [
+  {
+   "title": "Who already has a list of residents?",
+   "body": "The council writes to every household several times a year. What could go in an envelope?"
+  },
+  {
+   "title": "Does everyone have to decide everything?",
+   "body": "Courts choose juries by lottery. What would a randomly chosen group of residents do differently from a public meeting?"
+  },
+  {
+   "title": "One winner, or several?",
+   "body": "The money doesn't have to go to a single project. How could votes be turned into shares?"
+  }
+ ],
+ "challenge": "A landlord with forty flats receives forty envelopes. What stops him using them all?",
+ "approach": "A jury of thirty residents, chosen by lottery, turns the ideas into a shortlist of six projects. Every adult on the council's register is sent a card with their name and a code that works once. They rank three projects and post the card, drop it in a box at the library, or ring a free number. The money is shared among the top projects in proportion to their votes, with no project getting more than 40 per cent. The cards are addressed to named residents, not to 'the occupier'.",
+ "check": [
+  "Card, post box or phone line.",
+  "Three ticks on one card.",
+  "One code per registered adult, used once.",
+  "The card itself is the proof; it comes by post.",
+  "The jury sets the shortlist, and no project can take more than 40 per cent.",
+  "Ten days for voting, two for counting."
+ ]
+}

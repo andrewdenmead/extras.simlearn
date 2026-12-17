@@ -1,0 +1,109 @@
+{
+ "name": "The Weakest Link",
+ "topic": "work and study",
+ "rounds": [
+  {
+   "title": "Unpaid internships",
+   "lead": "From a student essay",
+   "lines": [
+    {
+     "move": "pos",
+     "text": "Unpaid internships that last more than four weeks should be banned."
+    },
+    {
+     "move": "rea",
+     "text": "They limit entry to the professions to those whose families can support them."
+    },
+    {
+     "move": "evi",
+     "text": "In a survey of 2,000 interns, 43 per cent of those who were unpaid relied on family money for their rent (Centre for Fair Pay, 2031)."
+    },
+    {
+     "move": "cou",
+     "text": "Employers argue that a ban would simply reduce the number of internships on offer."
+    },
+    {
+     "move": "res",
+     "text": "Yet when the city of Norvale required interns to be paid in 2029, the number of placements fell by only 6 per cent (Okafor and Lind, 2032)."
+    },
+    {
+     "move": "con",
+     "text": "A ban would therefore end inequality in graduate recruitment."
+    }
+   ],
+   "weak": 5,
+   "why": "The conclusion claims far more than the evidence shows. One barrier is not all inequality.",
+   "fix": "A ban would therefore remove one barrier to the professions, at little cost in placements."
+  },
+  {
+   "title": "Degree apprenticeships",
+   "lead": "From a student essay",
+   "lines": [
+    {
+     "move": "pos",
+     "text": "The government should fund more degree apprenticeships rather than more university places."
+    },
+    {
+     "move": "rea",
+     "text": "Apprentices earn while they learn, and finish without debt."
+    },
+    {
+     "move": "evi",
+     "text": "Five years after finishing, 91 per cent of degree apprentices were in graduate-level jobs, against 74 per cent of other graduates (Halden Skills Monitor, 2033)."
+    },
+    {
+     "move": "src",
+     "text": "The Monitor must be reliable, because its website looks professional."
+    },
+    {
+     "move": "cou",
+     "text": "Critics note that apprenticeships are concentrated in a few sectors, such as engineering and accounting."
+    },
+    {
+     "move": "res",
+     "text": "This is a reason to widen the scheme, not to abandon it: pilots in nursing and teaching began in 2032."
+    },
+    {
+     "move": "con",
+     "text": "Funding should therefore move gradually towards apprenticeships."
+    }
+   ],
+   "weak": 3,
+   "why": "A source check looks at who produced the figures and how. What the website looks like tells us nothing.",
+   "fix": "The Monitor is published by an independent statistics office and follows every apprentice, not a sample."
+  },
+  {
+   "title": "The right to switch off",
+   "lead": "From a student essay",
+   "lines": [
+    {
+     "move": "pos",
+     "text": "Employees should have a legal right to ignore work messages outside working hours."
+    },
+    {
+     "move": "rea",
+     "text": "Being always available turns rest into unpaid work."
+    },
+    {
+     "move": "evi",
+     "text": "In a diary study of 1,200 office workers, those contacted in the evening slept 40 minutes less (Brandt and Osei, 2030)."
+    },
+    {
+     "move": "cou",
+     "text": "Some employees prefer to answer emails late, so that they can collect their children at three."
+    },
+    {
+     "move": "res",
+     "text": "People who say this have simply not thought about it properly."
+    },
+    {
+     "move": "con",
+     "text": "A right to switch off would protect rest without banning work."
+    }
+   ],
+   "weak": 4,
+   "why": "It dismisses the people who disagree and leaves their point standing.",
+   "fix": "The right would stop employers expecting a reply; it would not stop anyone choosing to send one."
+  }
+ ]
+}

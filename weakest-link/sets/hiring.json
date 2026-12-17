@@ -1,0 +1,105 @@
+{
+ "name": "The Weakest Link",
+ "topic": "people and teams",
+ "rounds": [
+  {
+   "title": "The trainee scheme",
+   "lead": "The HR director of an engineering firm, to the board",
+   "lines": [
+    {
+     "move": "pos",
+     "text": "We should take on ten trainees a year."
+    },
+    {
+     "move": "rea",
+     "text": "Half of our engineers will retire within ten years, and training a new one takes three."
+    },
+    {
+     "move": "evi",
+     "text": "Everybody knows that the best companies train their own people."
+    },
+    {
+     "move": "cou",
+     "text": "The finance director says a trainee costs £40,000 a year before earning us anything."
+    },
+    {
+     "move": "res",
+     "text": "An agency charges us £18,000 to find one experienced engineer, and we hired six that way last year."
+    },
+    {
+     "move": "con",
+     "text": "Ten trainees a year is the cheaper way to replace the people we are about to lose."
+    }
+   ],
+   "weak": 2,
+   "why": "'Everybody knows' is not evidence. Nothing here can be checked.",
+   "fix": "Of the twelve trainees we took on in 2020, nine still work here; of our twelve agency hires, four do."
+  },
+  {
+   "title": "Work from anywhere",
+   "lead": "A team leader in customer support, to her director",
+   "lines": [
+    {
+     "move": "pos",
+     "text": "Our support team should be allowed to work from any EU country."
+    },
+    {
+     "move": "rea",
+     "text": "We lose good people when their partner takes a job abroad."
+    },
+    {
+     "move": "evi",
+     "text": "Three of the five people who resigned last year moved to another EU country, according to their exit interviews."
+    },
+    {
+     "move": "cou",
+     "text": "Our lawyer warns that tax and social insurance rules are different in every country."
+    },
+    {
+     "move": "res",
+     "text": "Lawyers say no to everything."
+    },
+    {
+     "move": "con",
+     "text": "Let's try it for a year, in three countries."
+    }
+   ],
+   "weak": 4,
+   "why": "It attacks the lawyer and leaves the warning unanswered.",
+   "fix": "A payroll company can employ them locally for about €500 a month each, which is less than it costs to replace them."
+  },
+  {
+   "title": "The new team leader",
+   "lead": "A sales director, to the managing director",
+   "lines": [
+    {
+     "move": "pos",
+     "text": "Mirela should lead the new team in Lyon."
+    },
+    {
+     "move": "rea",
+     "text": "She is our best salesperson, so she will be our best manager."
+    },
+    {
+     "move": "evi",
+     "text": "She has beaten her sales target in each of the last eight quarters."
+    },
+    {
+     "move": "cou",
+     "text": "She has never managed anyone."
+    },
+    {
+     "move": "res",
+     "text": "She would get a mentor and a three-month management course before she starts."
+    },
+    {
+     "move": "con",
+     "text": "With that support, she is the right choice for Lyon."
+    }
+   ],
+   "weak": 1,
+   "why": "Selling well and managing well are different skills. The reasoning jumps from one to the other.",
+   "fix": "She already trains every new salesperson, and the three she trained last year all hit their targets."
+  }
+ ]
+}

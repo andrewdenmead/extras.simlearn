@@ -1,0 +1,36 @@
+{
+ "name": "Someone at the Door",
+ "story": "Mrs Adeyemi, 84, has missed four parcels this month. She is hard of hearing, and by the time she reaches the door the courier has gone. Your team has six minutes to pitch a way for her to know that someone is at the door, and for them to know that she is coming.",
+ "requirements": [
+  "No smartphone or app for her.",
+  "Nothing she has to wear or carry.",
+  "Works in every room, the bathroom too.",
+  "No drilling and no new wiring: the flat is rented.",
+  "Within ten seconds, the caller knows she is on her way.",
+  "It doesn't disturb the neighbours."
+ ],
+ "hints": [
+  {
+   "title": "What does every room already have?",
+   "body": "Every room has lamps and plug sockets. What could plug in and change when the bell is pressed?"
+  },
+  {
+   "title": "What does the caller need?",
+   "body": "The courier leaves because nothing seems to happen. What could the bell itself show or say back?"
+  },
+  {
+   "title": "Which senses are left?",
+   "body": "Loud is out. Think about light, movement and touch: what would she notice with the radio on and her back turned?"
+  }
+ ],
+ "challenge": "She is asleep in her armchair on a sunny afternoon, with the curtains open. Does she notice?",
+ "approach": "A battery bell button at the door sends a radio signal to small plug-in units, one in each room. The lamp plugged into each unit pulses, and a flat pad under the armchair cushion shakes. She presses the big button on any unit, and the button at the door lights up with a walking figure and the word 'Coming'. Nothing is drilled, and nothing makes a noise. The weak spot is a bright room, which is why the armchair pad matters.",
+ "check": [
+  "The units have one large button; no phone is involved.",
+  "Everything is plugged in or stuck on; nothing is worn.",
+  "One unit per room, a splash-proof one in the bathroom.",
+  "Battery button with adhesive pads; units use existing sockets.",
+  "The 'Coming' light at the door answers as soon as she presses.",
+  "Light and vibration only, inside her flat."
+ ]
+}

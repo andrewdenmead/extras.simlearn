@@ -1,0 +1,105 @@
+{
+ "name": "The Weakest Link",
+ "topic": "launching something new",
+ "rounds": [
+  {
+   "title": "The oat ice cream",
+   "lead": "The head of marketing at an ice-cream maker, to the board",
+   "lines": [
+    {
+     "move": "pos",
+     "text": "We should launch an oat-based ice cream this summer."
+    },
+    {
+     "move": "rea",
+     "text": "Plant-based products bring in younger shoppers who don't buy our dairy tubs."
+    },
+    {
+     "move": "evi",
+     "text": "Sales of oat milk in supermarkets have doubled in five years."
+    },
+    {
+     "move": "cou",
+     "text": "Some of the sales team worry that it will take freezer space from our best-seller."
+    },
+    {
+     "move": "res",
+     "text": "Our biggest retailer has offered an extra shelf for plant-based lines, so the best-seller keeps its place."
+    },
+    {
+     "move": "con",
+     "text": "A summer launch is a low-risk way to reach a new group of customers."
+    }
+   ],
+   "weak": 2,
+   "why": "The figure is about oat milk. It says nothing about whether people want oat ice cream, or ours.",
+   "fix": "In our own trial in forty shops last summer, the oat flavour outsold two of our dairy flavours."
+  },
+  {
+   "title": "The price rise",
+   "lead": "The sales manager at a bike-lock company, to the owner",
+   "lines": [
+    {
+     "move": "pos",
+     "text": "We should raise the price of our basic lock from £25 to £29."
+    },
+    {
+     "move": "rea",
+     "text": "Our costs have gone up by 12 per cent, and the lock now makes almost no profit."
+    },
+    {
+     "move": "evi",
+     "text": "When we raised the price of the premium lock last year, sales fell by only 2 per cent."
+    },
+    {
+     "move": "cou",
+     "text": "A competitor sells a similar lock at £24."
+    },
+    {
+     "move": "res",
+     "text": "Our customers have always been loyal."
+    },
+    {
+     "move": "con",
+     "text": "So £29 from March is the right move."
+    }
+   ],
+   "weak": 4,
+   "why": "It doesn't answer the objection. Why would a customer pay £5 more for a similar lock?",
+   "fix": "Their lock failed the insurers' security test and ours passed, and most bike insurance asks for a lock that has."
+  },
+  {
+   "title": "The pop-up shop",
+   "lead": "The marketing lead at an online trainer brand, to the founders",
+   "lines": [
+    {
+     "move": "pos",
+     "text": "We should open a pop-up shop in Manchester for four weeks in December."
+    },
+    {
+     "move": "rea",
+     "text": "In a shop people can try the trainers on, which they can't do on our website."
+    },
+    {
+     "move": "evi",
+     "text": "Our London pop-up last December had 1,900 visitors and sold 520 pairs."
+    },
+    {
+     "move": "cou",
+     "text": "Renting space in a city centre in December is expensive."
+    },
+    {
+     "move": "res",
+     "text": "Four weeks cost £18,000, which 300 pairs would cover: about eleven pairs a day."
+    },
+    {
+     "move": "con",
+     "text": "So we should open pop-ups in ten cities next year."
+    }
+   ],
+   "weak": 5,
+   "why": "The conclusion has run away from the argument, which was about one shop in one city for four weeks.",
+   "fix": "So a four-week pop-up in Manchester is worth the risk, and its sales will tell us whether to open more."
+  }
+ ]
+}

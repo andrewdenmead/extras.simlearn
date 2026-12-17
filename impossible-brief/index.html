@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>The Impossible Brief</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* A client's brief pinned to a board: six numbered requirements down the left, the clock and three sealed hints on the right.
+   Built for a projector first (large type, one screen per stage), and it folds to one column on a phone. */
+:root{
+  --bg:#EDF0F2; --paper:#FFFFFF; --ink:#16202A; --muted:#56626E; --line:#D3DAE0;
+  --accent:#1C5D7C; --on:#FFFFFF; --good:#2F7D58; --bad:#B4402F; --warn:#B7791F; --tint:#E3EEF4;
+  --serif:Literata,Georgia,serif; --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10161C; --paper:#18212A; --ink:#E3E9EF; --muted:#98A4B0; --line:#2B3642;
+  --accent:#72B5D8; --on:#0D1418; --good:#5DBE8E; --bad:#EE8573; --warn:#E3B04B; --tint:#1D2C38; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:clamp(17px,.75vw + 11px,24px);line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.app{max-width:1320px;margin:0 auto;padding:20px max(18px,env(safe-area-inset-right,0px)) 40px max(18px,env(safe-area-inset-left,0px))}
+.kicker{font-family:var(--mono);font-size:.62em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,3.6vw,60px);line-height:1.05;margin:.15em 0 .35em;text-wrap:balance}
+h2{font-family:var(--serif);font-weight:600;font-size:1.25em;margin:0 0 .4em}
+p{margin:0 0 .7em;max-width:64ch}
+.story{font-size:1.08em;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.btn{border:0;border-radius:12px;padding:.6em 1.1em;font-weight:600;background:var(--accent);color:var(--on);line-height:1.2}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{font-size:.78em;padding:.45em .8em;border-radius:9px}
+.btn.big{font-size:1.1em;padding:.75em 1.4em}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rule{border-left:4px solid var(--accent);padding:.1em 0 .1em .8em;margin:.9em 0;font-weight:600;max-width:60ch}
+
+/* requirements */
+ol.reqs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol.reqs li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.55em .8em}
+ol.reqs .n{font-family:var(--mono);font-weight:600;color:var(--accent);font-size:1.1em;min-width:1.3em;text-align:center}
+ol.reqs li.dropped{border-style:dashed;background:transparent}
+ol.reqs li.dropped .t{text-decoration:line-through;color:var(--muted)}
+ol.reqs li.met{border-color:var(--good)}
+ol.reqs li.unmet{border-color:var(--bad)}
+@media (max-width:560px){ol.reqs li{grid-template-columns:auto minmax(0,1fr)} ol.reqs li > :nth-child(3){grid-column:2;justify-self:start}}
+.tag{font-family:var(--mono);font-size:.62em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.vd{display:flex;gap:6px}
+.vd button{border:1px solid var(--line);background:transparent;border-radius:9px;padding:.35em .7em;font-size:.8em;font-weight:600}
+.vd button.on.m{background:var(--good);border-color:var(--good);color:var(--on)}
+.vd button.on.u{background:var(--bad);border-color:var(--bad);color:var(--on)}
+
+/* clock and hints */
+.clock{font-family:var(--mono);font-weight:600;font-size:clamp(44px,5.4vw,92px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.clock.over{font-family:var(--serif);font-size:clamp(30px,3.4vw,54px);color:var(--bad)}
+.hint{border:1px solid var(--line);border-radius:12px;padding:.7em .85em;background:var(--paper);display:grid;gap:.35em}
+.hint.open{background:var(--tint);border-color:var(--accent)}
+.hint h3{margin:0;font-size:1em}
+.hint p{margin:0;font-size:.92em}
+.hints{display:grid;gap:8px}
+.side{display:grid;gap:16px}
+
+/* result */
+.score{font-family:var(--mono);font-weight:600;font-size:clamp(50px,7vw,120px);line-height:1}
+.score small{font-size:.35em;color:var(--muted);font-weight:500}
+.badge{display:inline-block;border-radius:999px;padding:.25em .9em;font-weight:600;font-size:.9em}
+.badge.yes{background:var(--good);color:var(--on)}
+.badge.no{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.sum{display:flex;gap:22px;flex-wrap:wrap;font-family:var(--mono);font-size:.8em;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:12px;padding:.7em .9em;background:var(--paper)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:.6em 0 0}
+.client{background:var(--tint);border-radius:12px;padding:.8em 1em;font-family:var(--serif);font-size:1.12em}
+.foot{margin-top:26px;font-size:.72em;color:var(--muted)}
+.teach li{margin-bottom:.45em}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+/* The built-in example. A set from ?set=<slug> (sets/<slug>.json) has the same shape. */
+var EXAMPLE = {
+  name: "Last Stop",
+  story: "A passenger on Berlin's night bus has woken up at the terminus for the third Friday in a row. The bus company wants a quiet way to wake people just before their stop. Your team has six minutes to pitch a design.",
+  requirements: ["No smartphone needed.", "No alarm that others can hear.", "Works without reading German.", "No extra work for the driver.",
+    "Works when several passengers want different stops.", "Nobody has to carry a device, or give one back."],
+  hints: [
+    {title: "Where does the passenger already touch the bus?", body: "Think about the seat, the armrest and the backrest. Which surface could send a signal to one person only?"},
+    {title: "What does the bus already know?", body: "The next-stop display already follows the route. Could the same signal that changes the display do a second job?"},
+    {title: "What happens when somebody moves?", body: "A choice could belong to a seat. Decide how it is cancelled, and how the next person sets it again."}],
+  challenge: "Two passengers swap seats halfway home. Who gets woken up?",
+  approach: "Each seat has a simple route strip with numbered stops, and the same numbers appear on the overhead display. The passenger taps a stop, and the seat shakes gently, again and again, just before the bus arrives there. A sensor clears the choice when the passenger stands up, and a small light asks the next passenger to choose. Anyone who changes seat has to choose again. It does nothing for passengers who are standing.",
+  check: ["The seat is the device.", "Vibration in one seat only.", "Numbers and a route strip, no words.", "The seat listens to the bus's own stop signal.",
+    "Each seat keeps its own stop.", "Nothing leaves the bus."]
+};
+var Q = new URLSearchParams(location.search), SLUG = (Q.get("set") || "").toLowerCase(), TEACHER = Q.has("teacher");
+var FREE = Q.get("hints") === "free", MINUTES = Math.min(20, Math.max(0, parseInt(Q.get("minutes"), 10) || 0));
+var D = null, S = null, tick = null, KEY = "impossible-brief:" + (SLUG || "example");
+var app = document.getElementById("app");
+function esc(s){return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
+function fresh(){return {stage:"intro", deadline:null, timer:true, dropped:null, hints:[false,false,false], verdict:{}}}
+function load(){try{var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.stage && Array.isArray(s.hints)) return s}catch(e){} return fresh()}
+function cost(){return FREE ? 0 : (D.hint_cost == null ? 1 : D.hint_cost)}
+function mins(){return MINUTES || D.minutes || 6}
+function valid(d){return d && typeof d.name === "string" && typeof d.story === "string" && Array.isArray(d.requirements) && d.requirements.length === 6
+  && Array.isArray(d.hints) && d.hints.length === 3 && typeof d.challenge === "string" && typeof d.approach === "string"}
+
+function reqList(mode){   // mode: "read" | "design" | "pitch" | "result"
+  return '<ol class="reqs">' + D.requirements.map(function(t, i){
+    var dropped = S.dropped === i, v = S.verdict[i], cls = dropped ? "dropped" : (mode !== "read" && mode !== "design" && v ? v : "");
+    var right = "";
+    if(mode === "design") right = '<button class="btn ghost small" data-drop="' + i + '" aria-pressed="' + dropped + '">' + (dropped ? "Dropped: take it back" : "Drop this one") + '</button>';
+    else if(dropped && mode !== "read") right = '<span class="tag">Dropped on purpose</span>';
+    else if(mode === "pitch") right = '<span class="vd"><button class="m' + (v === "met" ? " on" : "") + '" data-v="met" data-i="' + i + '" aria-pressed="' + (v === "met") + '">Met</button><button class="u' + (v === "unmet" ? " on" : "") + '" data-v="unmet" data-i="' + i + '" aria-pressed="' + (v === "unmet") + '">Not met</button></span>';
+    else if(mode === "result") right = '<span class="tag">' + (v === "met" ? "Met" : "Not met") + '</span>';
+    return '<li class="' + cls + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(t) + '</span>' + right + '</li>';
+  }).join("") + '</ol>';
+}
+function head(){return '<div class="kicker">The Impossible Brief</div><h1>' + esc(D.name) + '</h1>'}
+function clockText(){
+  if(!S.timer || !S.deadline) return "";
+  var left = Math.ceil((S.deadline - Date.now()) / 1000);
+  if(left <= 0) return "over";
+  return Math.floor(left / 60) + ":" + ("0" + left % 60).slice(-2);
+}
+function paintClock(){
+  var el = document.getElementById("clock"); if(!el) return;
+  var t = clockText();
+  if(t === "over"){el.className = "clock over"; el.textContent = "Time to pitch"} else {el.className = "clock"; el.textContent = t}
+}
+function hintsOpen(){return S.hints.filter(Boolean).length}
+
+function render(){
+  clearInterval(tick);
+  if(TEACHER) return renderTeacher();
+  var h = "";
+  if(S.stage === "intro"){
+    h = head() + '<div class="grid"><div><p class="story">' + esc(D.story) + '</p>'
+      + '<p class="rule">Meet as many requirements as you can. You may drop one on purpose. Be ready to show how the rest work.</p>'
+      + '<div class="row"><button class="btn big" data-go="start">Start the ' + mins() + ' minutes</button><button class="btn ghost" data-go="notimer">Start without a clock</button></div></div>'
+      + '<div>' + reqList("read") + '</div></div>'
+      + '<p class="foot">Groups of two to four. Three hints are waiting if you get stuck: each one costs ' + (cost() ? cost() + " point" + (cost() > 1 ? "s" : "") : "nothing") + '. You pitch out loud; nothing is written down.</p>';
+  } else if(S.stage === "design"){
+    var c = cost();
+    h = head() + '<div class="grid"><div><p class="story">' + esc(D.story) + '</p>' + reqList("design")
+      + '<p class="foot">Drop one requirement at most. You can change your mind until you pitch.</p></div>'
+      + '<div class="side">' + (S.timer ? '<div id="clock" class="clock" aria-live="off"></div>' : "")
+      + '<div><div class="kicker" style="margin-bottom:8px">Hints · ' + (3 - hintsOpen()) + ' unopened</div><div class="hints">'
+      + D.hints.map(function(x, i){return S.hints[i]
+          ? '<div class="hint open"><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p></div>'
+          : '<div class="hint"><h3>' + esc(x.title) + '</h3><div><button class="btn ghost small" data-hint="' + i + '">Open' + (c ? ": costs " + c + " point" + (c > 1 ? "s" : "") : "") + '</button></div></div>'}).join("")
+      + '</div></div><button class="btn big" data-go="pitch">We\'re ready to pitch</button></div></div>';
+  } else if(S.stage === "pitch"){
+    var kept = D.requirements.map(function(_, i){return i}).filter(function(i){return i !== S.dropped});
+    var done = kept.every(function(i){return S.verdict[i]});
+    h = head() + '<div class="grid"><div><div class="card" style="margin-bottom:14px"><h2>Pitch it: 45 seconds</h2>'
+      + '<p style="margin:0">The group next to you is the client (or one of you, if nobody is free). Clients: test each requirement against what you heard, then say <b>Met</b> or <b>Not met</b>. The team may fix a weak spot out loud before you decide.</p></div>'
+      + reqList("pitch") + '</div>'
+      + '<div class="side"><div><div class="kicker" style="margin-bottom:8px">The client asks</div><div class="client">' + esc(D.challenge) + '</div></div>'
+      + '<div class="row"><button class="btn big" data-go="result"' + (done ? "" : " disabled") + '>Show the score</button><button class="btn ghost" data-go="design">Back to the brief</button></div>'
+      + (done ? "" : '<p class="foot" style="margin:0">Every requirement you kept needs a verdict first.</p>') + '</div></div>';
+  } else {
+    var met = 0; D.requirements.forEach(function(_, i){if(i !== S.dropped && S.verdict[i] === "met") met++});
+    var n = hintsOpen(), pts = Math.max(0, met - n * cost()), ok = met >= 5;
+    h = head() + '<div class="grid"><div class="side"><div><div class="score">' + pts + '<small> / 6 challenge points</small></div>'
+      + '<div class="sum" style="margin-top:10px"><span>' + met + ' of 6 requirements met</span><span>' + n + ' hint' + (n === 1 ? "" : "s") + (cost() ? "" : " (free)") + '</span>' + (S.dropped != null ? '<span>1 dropped on purpose</span>' : "") + '</div></div>'
+      + '<div><span class="badge ' + (ok ? "yes" : "no") + '">' + (ok ? "Brief met" : "Brief not met yet") + '</span> <span class="foot">The brief is met with five requirements or more, with or without hints.</span></div>'
+      + '<details><summary>One possible approach</summary><p>' + esc(D.approach) + '</p><p class="foot" style="margin-top:.6em">Yours doesn\'t have to look like this. It is one way that works.</p></details>'
+      + '<div class="row"><button class="btn ghost" data-go="pitch">Change the verdicts</button><button class="btn ghost" data-go="again">Start again</button></div></div>'
+      + '<div>' + reqList("result") + '</div></div>';
+  }
+  app.innerHTML = h;
+  if(S.stage === "design" && S.timer){paintClock(); tick = setInterval(paintClock, 500)}
+}
+function renderTeacher(){
+  var link = location.pathname + (SLUG ? "?set=" + encodeURIComponent(SLUG) : "");
+  app.innerHTML = '<div class="kicker">The Impossible Brief · for the teacher</div><h1>' + esc(D.name) + '</h1>'
+    + '<div class="grid"><div class="side"><div class="card"><h2>How to run it (about ten minutes)</h2><ol class="teach">'
+    + '<li>Groups of two to four, one phone or laptop per group, or the whole class from the projector. <a href="' + esc(link) + '">Open the students\' page</a>.</li>'
+    + '<li>Read the brief aloud, then start the clock: six minutes to invent a solution. Groups may drop one requirement and open hints (a point each).</li>'
+    + '<li>Each group pitches for 45 seconds to the group next to it. The listening group is the client, asks the client\'s question below and gives the verdicts.</li>'
+    + '<li>On the projector: two or three groups pitch, and the class calls Met or Not met for each requirement.</li>'
+    + '<li>Nothing is written down. The points are a game score only.</li></ol>'
+    + '<p class="foot" style="margin:0">Add <code>&amp;hints=free</code> to the students\' link for hints that cost nothing, or <code>&amp;minutes=8</code> for a longer clock.</p></div>'
+    + '<div class="card"><h2>The client\'s question</h2><p style="margin:0" class="client">' + esc(D.challenge) + '</p></div>'
+    + '<div class="card"><h2>One possible approach</h2><p style="margin:0">' + esc(D.approach) + '</p></div></div>'
+    + '<div><ol class="reqs">' + D.requirements.map(function(t, i){return '<li style="grid-template-columns:auto minmax(0,1fr)"><span class="n">' + (i + 1) + '</span><span><span class="t">' + esc(t) + '</span>'
+        + (D.check && D.check[i] ? '<br><span class="foot">' + esc(D.check[i]) + '</span>' : "") + '</span></li>'}).join("") + '</ol>'
+    + '<div class="hints" style="margin-top:14px">' + D.hints.map(function(x){return '<div class="hint open"><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p></div>'}).join("") + '</div></div></div>';
+}
+app.addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b || b.disabled) return;
+  var go = b.getAttribute("data-go");
+  if(go === "start" || go === "notimer"){S.stage = "design"; S.timer = go === "start"; S.deadline = Date.now() + mins() * 60000}
+  else if(go === "pitch"){S.stage = "pitch"; if(S.dropped != null) delete S.verdict[S.dropped]}
+  else if(go === "design"){S.stage = "design"}
+  else if(go === "result"){S.stage = "result"}
+  else if(go === "again"){if(!confirm("Start again? This clears the hints and verdicts.")) return; S = fresh()}
+  else if(b.hasAttribute("data-drop")){var i = +b.getAttribute("data-drop"); S.dropped = S.dropped === i ? null : i; delete S.verdict[i]}
+  else if(b.hasAttribute("data-hint")){S.hints[+b.getAttribute("data-hint")] = true}
+  else if(b.hasAttribute("data-v")){var k = +b.getAttribute("data-i"), v = b.getAttribute("data-v"); if(S.verdict[k] === v) delete S.verdict[k]; else S.verdict[k] = v}
+  else return;
+  save(); render();
+});
+function boot(d, note){
+  D = d; S = load(); document.title = d.name + " · The Impossible Brief";
+  render();
+  if(note) app.insertAdjacentHTML("afterbegin", '<p class="card" style="border-color:var(--warn)">' + esc(note) + '</p>');
+}
+if(SLUG && /^[a-z0-9-]+$/.test(SLUG)){
+  fetch("sets/" + SLUG + ".json").then(function(r){if(!r.ok) throw 0; return r.json()}).then(function(d){if(!valid(d)) throw 0; boot(d)})
+    .catch(function(){KEY = "impossible-brief:example"; boot(EXAMPLE, "We couldn't find the brief “" + SLUG + "”, so here is the example.")});
+} else boot(EXAMPLE);
+</script>
+</body>
+</html>

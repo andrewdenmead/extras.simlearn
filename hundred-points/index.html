@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>The 100-Point Challenge</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* A ledger: six priorities, each with a big figure and a bar that fills as points go in; the points still to give
+   sit in one large counter. After the first plan the judges' scores appear as bars against a target line.
+   Built for a projector first; one column on a phone. */
+:root{
+  --bg:#EDF0F2; --paper:#FFFFFF; --ink:#16202A; --muted:#56626E; --line:#D3DAE0;
+  --accent:#1C5D7C; --on:#FFFFFF; --good:#2F7D58; --bad:#B4402F; --warn:#B7791F; --tint:#E3EEF4; --fill:#9CC3D6;
+  --serif:Literata,Georgia,serif; --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10161C; --paper:#18212A; --ink:#E3E9EF; --muted:#98A4B0; --line:#2B3642;
+  --accent:#72B5D8; --on:#0D1418; --good:#5DBE8E; --bad:#EE8573; --warn:#E3B04B; --tint:#1D2C38; --fill:#2F5B72; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:clamp(17px,.75vw + 11px,24px);line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.app{max-width:1320px;margin:0 auto;padding:20px max(18px,env(safe-area-inset-right,0px)) 40px max(18px,env(safe-area-inset-left,0px))}
+.kicker{font-family:var(--mono);font-size:.62em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,3.6vw,60px);line-height:1.05;margin:.15em 0 .35em;text-wrap:balance}
+h2{font-family:var(--serif);font-weight:600;font-size:1.25em;margin:0 0 .4em}
+p{margin:0 0 .7em;max-width:64ch}
+.story{font-size:1.08em;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.side{display:grid;gap:16px}
+.btn{border:0;border-radius:12px;padding:.6em 1.1em;font-weight:600;background:var(--accent);color:var(--on);line-height:1.2}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.big{font-size:1.1em;padding:.75em 1.4em}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.foot{font-size:.72em;color:var(--muted)}
+ul.rules{margin:0;padding-left:1.1em;display:grid;gap:.25em}
+.judges{display:grid;gap:8px}
+.judge{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.55em .8em}
+.judge b{display:block}
+.judge span{color:var(--muted);font-size:.88em}
+
+/* the ledger */
+.led{display:grid;gap:8px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.5em .7em .55em .85em;position:relative;overflow:hidden}
+.pr .bar{position:absolute;left:0;bottom:0;height:5px;background:var(--fill);transition:width .15s}
+.pr .lab{font-weight:600;line-height:1.2}
+.pr .hint{display:block;font-weight:400;color:var(--muted);font-size:.8em}
+.pr .was{font-family:var(--mono);font-size:.7em;color:var(--muted)}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:2.1em;height:2.1em;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:1.15em;font-weight:600;line-height:1}
+.step button[disabled]{opacity:.35;cursor:not-allowed}
+.step output{font-family:var(--mono);font-weight:600;font-size:1.5em;min-width:2.2ch;text-align:right;font-variant-numeric:tabular-nums}
+.pr.zero output{color:var(--muted)}
+.left{font-family:var(--mono);font-weight:600;font-size:clamp(46px,5.6vw,96px);line-height:1;font-variant-numeric:tabular-nums}
+.left small{display:block;font-family:var(--sans);font-size:.2em;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:.5em;line-height:1.3}
+.left.done{color:var(--good)} .left.over{color:var(--bad)}
+.msg{font-weight:600;min-height:1.5em}
+.msg.bad{color:var(--bad)}
+.stick{display:none}
+@media (max-width:860px){.stick{display:flex;justify-content:space-between;align-items:baseline;gap:12px;position:sticky;top:0;z-index:2;background:var(--bg);padding:.45em 0 .5em;font-weight:600}
+  .stick b{font-family:var(--mono);font-size:1.5em;font-variant-numeric:tabular-nums}}
+
+/* judges' scores */
+.res{display:grid;gap:12px}
+.jr{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.65em .85em}
+.jr.low{border-color:var(--bad);border-width:2px}
+.jr .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.jr .nm{font-weight:600}
+.jr .sc{font-family:var(--mono);font-weight:600;font-size:1.45em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.jr .sc small{font-size:.5em;color:var(--muted);font-weight:500}
+.jr .sc .d{font-size:.6em;margin-left:.5em}
+.up{color:var(--good)} .down{color:var(--bad)}
+.track{position:relative;height:14px;background:var(--bg);border-radius:7px;margin:.45em 0 .4em;overflow:visible}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--good)}
+.track i.fail{background:var(--bad)}
+.track i.ghost{background:transparent;border:2px dashed var(--muted);opacity:.6}
+.track em{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.jr .why{color:var(--muted);font-size:.86em}
+.verdict{font-family:var(--serif);font-size:1.35em;font-weight:600;line-height:1.2}
+.verdict.pass{color:var(--good)} .verdict.fail{color:var(--bad)}
+.nums{display:flex;gap:22px;flex-wrap:wrap;font-family:var(--mono);font-size:.8em;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:12px;padding:.7em .9em;background:var(--paper)}
+summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.78em;margin-top:.7em}
+th,td{border-bottom:1px solid var(--line);padding:.35em .4em;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;vertical-align:bottom}
+td.top{font-weight:700;color:var(--accent)}
+.teach li{margin-bottom:.45em}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+/* The built-in example. A set from ?set=<slug> (sets/<slug>.json) has the same shape.
+   A judge's score = floor(sum(weight x points) / cap). Weights are whole numbers that add up to 100. */
+var EXAMPLE = {
+  name: "Airline Under Pressure",
+  story: "Lumen Air has one chance to redesign its short flights. Four groups of passengers will judge the plan, and the board won't launch it if any group scores it under 55. Safety and the law are already paid for. Share out 100 improvement points.",
+  resource: "improvement points", unit: "points", target: 55,
+  priorities: [
+    {id: "p1", label: "Punctuality", hint: "spare aircraft and crews"}, {id: "p2", label: "Low fares", hint: "cheaper tickets on every route"},
+    {id: "p3", label: "Baggage", hint: "a free suitcase, faster belts"}, {id: "p4", label: "Airport access", hint: "city airports, not distant ones"},
+    {id: "p5", label: "Flexibility", hint: "change or cancel without a fee"}, {id: "p6", label: "Comfort on board", hint: "legroom, food, wifi"}],
+  judges: [
+    {id: "j1", name: "Business travellers", why: "Out in the morning, home the same night.", weights: {p1: 40, p2: 10, p3: 15, p4: 20, p5: 5, p6: 10}},
+    {id: "j2", name: "Students", why: "Counting every euro, and in no hurry.", weights: {p1: 10, p2: 40, p3: 5, p4: 10, p5: 10, p6: 25}},
+    {id: "j3", name: "Families", why: "Two children, four suitcases, plans that change.", weights: {p1: 20, p2: 15, p3: 30, p4: 5, p5: 25, p6: 5}},
+    {id: "j4", name: "Weekend travellers", why: "Friday evening out, Sunday evening back, twenty times a year.", weights: {p1: 10, p2: 15, p3: 10, p4: 35, p5: 25, p6: 5}}]
+};
+var Q = new URLSearchParams(location.search), SLUG = (Q.get("set") || "").toLowerCase(), TEACHER = Q.has("teacher");
+var D = null, S = null, KEY = "hundred-points:" + (SLUG || "example"), app = document.getElementById("app");
+function esc(s){return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
+function cfg(k, v){return typeof D[k] === "number" ? D[k] : v}
+function N(){return D.priorities.length}
+function fresh(){var z = D.priorities.map(function(){return 0}); return {stage:"intro", a:z, first:null, b:null, done:false}}
+function load(){try{var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.stage && Array.isArray(s.a) && s.a.length === N()) return s}catch(e){} return fresh()}
+function valid(d){return d && typeof d.name === "string" && Array.isArray(d.priorities) && d.priorities.length >= 4 && Array.isArray(d.judges) && d.judges.length >= 2
+  && typeof d.target === "number" && d.judges.every(function(j){return j.weights && d.priorities.every(function(p){return typeof j.weights[p.id] === "number"})})}
+function U(n){return D.unit === "%" ? n + "%" : String(n)}
+function unitWord(n){return D.unit === "%" ? "%" : (n === 1 ? " point" : " points")}
+function sum(v){return v.reduce(function(x, y){return x + y}, 0)}
+function score(j, v){var t = 0; D.priorities.forEach(function(p, i){t += j.weights[p.id] * v[i]}); return Math.floor(t / cfg("cap", 30))}
+function scores(v){return D.judges.map(function(j){return score(j, v)})}
+function mean(xs){return Math.round(sum(xs) / xs.length * 10 + 1e-9) / 10}
+function moved(a, b){var up = 0, dn = 0; a.forEach(function(x, i){if(b[i] > x) up += b[i] - x; else dn += x - b[i]}); return Math.max(up, dn)}
+function problems(v){   // why this plan can't be committed yet, most useful first
+  var total = cfg("total", 100), zeros = cfg("zeros", 1), t = sum(v), z = v.filter(function(x){return x === 0}).length;
+  if(t < total) return U(total - t) + (D.unit === "%" ? "" : (total - t === 1 ? " point" : " points")) + " still to give.";
+  if(t > total) return U(t - total) + (D.unit === "%" ? "" : " points") + " too many: take some back.";
+  if(zeros === 1 && z === 0) return "One priority has to get nothing.";
+  if(zeros === 1 && z > 1) return "Only one priority can get nothing.";
+  if(zeros > 1 && z !== zeros) return zeros + " priorities have to get nothing.";
+  return "";
+}
+function topOf(j){var best = 0; D.priorities.forEach(function(p, i){if(j.weights[p.id] > j.weights[D.priorities[best].id]) best = i}); return best}
+function head(){return '<div class="kicker">The 100-Point Challenge</div><h1>' + esc(D.name) + '</h1>'}
+function rulesHTML(){
+  var cap = cfg("cap", 30), step = cfg("step", 5), zeros = cfg("zeros", 1);
+  return '<ul class="rules"><li>Give out all ' + U(cfg("total", 100)) + ', in steps of ' + step + '.</li><li>No priority gets more than ' + U(cap) + '.</li>'
+    + (zeros === 1 ? '<li>One priority gets nothing. You choose which.</li>' : "") + '</ul>';
+}
+function judgesHTML(){return '<div class="judges">' + D.judges.map(function(j){return '<div class="judge"><b>' + esc(j.name) + '</b><span>' + esc(j.why) + '</span></div>'}).join("") + '</div>'}
+
+function ledger(v, base){     // base: the frozen first plan while revising
+  var cap = cfg("cap", 30), step = cfg("step", 5);
+  return '<div class="led">' + D.priorities.map(function(p, i){
+    return '<div class="pr' + (v[i] === 0 ? " zero" : "") + '"><div class="lab">' + esc(p.label) + (p.hint ? '<span class="hint">' + esc(p.hint) + '</span>' : "")
+      + (base && base[i] !== v[i] ? '<span class="was">first plan: ' + base[i] + '</span>' : "") + '</div>'
+      + '<div class="step"><button data-d="-1" data-i="' + i + '" aria-label="Less for ' + esc(p.label) + '"' + (v[i] - step < 0 ? " disabled" : "") + '>−</button>'
+      + '<output aria-label="' + esc(p.label) + '">' + v[i] + '</output>'
+      + '<button data-d="1" data-i="' + i + '" aria-label="More for ' + esc(p.label) + '"' + (v[i] + step > cap ? " disabled" : "") + '>+</button></div>'
+      + '<span class="bar" style="width:' + (v[i] / cap * 100) + '%"></span></div>';
+  }).join("") + '</div>';
+}
+function resultRows(now, before){   // now: scores shown as bars; before: first-plan scores for the final comparison
+  var target = D.target, low = Math.min.apply(null, now), v = before ? S.b : S.first;
+  return '<div class="res">' + D.judges.map(function(j, k){
+    var t = topOf(j), p = D.priorities[t], d = before ? now[k] - before[k] : 0;
+    return '<div class="jr' + (now[k] === low && now[k] < target ? " low" : "") + '"><div class="top"><span class="nm">' + esc(j.name) + '</span>'
+      + '<span class="sc">' + now[k] + '<small> / 100</small>' + (before ? '<span class="d ' + (d > 0 ? "up" : d < 0 ? "down" : "") + '">' + (d > 0 ? "+" + d : d < 0 ? "−" + (-d) : "±0") + '</span>' : "") + '</span></div>'
+      + '<div class="track">' + (before ? '<i class="ghost" style="width:' + Math.min(100, before[k]) + '%"></i>' : "")
+      + '<i class="' + (now[k] < target ? "fail" : "") + '" style="width:' + Math.min(100, now[k]) + '%"></i><em style="left:' + target + '%" title="Target ' + target + '"></em></div>'
+      + '<div class="why">' + esc(j.why) + ' Top priority: <b>' + esc(p.label) + '</b>. You gave it ' + v[t] + ' of ' + cfg("cap", 30) + '.</div></div>';
+  }).join("") + '</div>';
+}
+function weightsTable(){
+  return '<table><tr><th></th>' + D.priorities.map(function(p){return '<th>' + esc(p.label) + '</th>'}).join("") + '</tr>'
+    + D.judges.map(function(j){var t = topOf(j); return '<tr><td>' + esc(j.name) + '</td>' + D.priorities.map(function(p, i){return '<td' + (i === t ? ' class="top"' : "") + '>' + j.weights[p.id] + '</td>'}).join("") + '</tr>'}).join("") + '</table>';
+}
+
+function render(){
+  if(TEACHER) return renderTeacher();
+  var h = "", target = D.target, move = cfg("move", 15);
+  if(S.stage === "intro"){
+    h = head() + '<div class="grid"><div class="side"><p class="story" style="margin:0">' + esc(D.story) + '</p>' + rulesHTML()
+      + '<div class="row"><button class="btn big" data-go="first">Start sharing out</button></div>'
+      + '<p class="foot" style="margin:0">Groups of two to four, about ten minutes. One person holds the device; the others take turns to say where the next 5 should go, and where it comes from.</p></div>'
+      + '<div><div class="kicker" style="margin-bottom:8px">Who will judge your plan</div>' + judgesHTML() + '</div></div>';
+  } else if(S.stage === "first" || S.stage === "revise"){
+    var rev = S.stage === "revise", v = rev ? S.b : S.a, total = cfg("total", 100), left = total - sum(v), why = problems(v);
+    var mv = rev ? moved(S.first, v) : 0, tooFar = rev && mv > move;
+    var passNow = rev && Math.min.apply(null, scores(S.first)) >= target;
+    var under = !rev && left > 0;
+    h = head() + '<div class="grid"><div><div class="stick"><span>' + (rev ? "Moved, of " + U(move) + " allowed" : left < 0 ? "Too many" : "Left to give") + '</span><b>' + (rev ? U(mv) : U(Math.abs(left))) + '</b></div>' + ledger(v, rev ? S.first : null) + '</div><div class="side">'
+      + (rev ? '<div class="card"><h2>One revision</h2><p style="margin:0">' + (passNow ? "Everyone is over the line. Can you lift your lowest score? Move up to " : "Move up to ") + U(move) + (D.unit === "%" ? "" : " points")
+          + (passNow ? "." : ". Can you get everyone to " + target + "?") + ' You won\'t see the new scores until you lock the plan.</p></div>' : "")
+      + '<div class="left' + (rev ? (tooFar ? " over" : "") : left === 0 ? " done" : left < 0 ? " over" : "") + '">' + (rev ? U(mv) : U(Math.abs(left)))
+      + '<small>' + (rev ? "moved, of " + U(move) + " allowed" : left < 0 ? "too many" : D.resource ? esc(D.resource) + " left to give" : "left to give") + '</small></div>'
+      + '<div class="msg' + ((why && !under) || tooFar ? " bad" : "") + '">' + (tooFar ? "That moves " + U(mv) + ". The limit is " + U(move) + "." : why ? esc(why) : rev ? (mv ? "Ready to lock." : "Nothing moved yet.") : "Ready when you are.") + '</div>'
+      + (rev
+        ? '<div class="row"><button class="btn big" data-go="lock"' + (why || tooFar ? " disabled" : "") + '>' + (mv ? "Lock the final plan" : "Keep our first plan") + '</button>'
+          + '<button class="btn ghost" data-go="restore"' + (mv ? "" : " disabled") + '>Back to our first plan</button><button class="btn ghost" data-go="seen">See the scores again</button></div>'
+        : '<div class="row"><button class="btn big" data-go="see"' + (why ? " disabled" : "") + '>See who is happy</button></div>')
+      + (rev ? "" : rulesHTML()) + '<details><summary>Who is judging?</summary><div style="margin-top:.6em">' + judgesHTML() + '</div></details></div></div>';
+  } else if(S.stage === "seen"){
+    var sc = scores(S.first), low = Math.min.apply(null, sc), who = D.judges[sc.indexOf(low)].name, ok = low >= target;
+    h = head() + '<div class="grid"><div>' + resultRows(sc, null) + '</div><div class="side">'
+      + '<div class="verdict ' + (ok ? "pass" : "fail") + '">' + (ok ? "Everyone is over " + target + "." : esc(who) + ": " + low + ". The target is " + target + " for everyone.") + '</div>'
+      + '<div class="nums"><span>lowest ' + low + '</span><span>average ' + mean(sc).toFixed(1) + '</span><span>target ' + target + '</span></div>'
+      + '<p style="margin:0">' + (ok ? "You may still move up to " + U(move) + (D.unit === "%" ? "" : " points") + " to lift your lowest score." : "You get one revision: move up to " + U(move) + (D.unit === "%" ? "" : " points") + ". Whatever you give one priority, you take from another.") + '</p>'
+      + '<div class="row"><button class="btn big" data-go="revise">Revise the plan</button><button class="btn ghost" data-go="keep">Keep it as it is</button></div></div></div>';
+  } else {
+    var s1 = scores(S.first), s2 = scores(S.b), lo1 = Math.min.apply(null, s1), lo2 = Math.min.apply(null, s2), pass = lo2 >= target, mvd = moved(S.first, S.b);
+    h = head() + '<div class="grid"><div>' + resultRows(s2, s1) + '</div><div class="side">'
+      + '<div class="kicker">Final plan' + (mvd ? " · " + U(mvd) + " moved" : " · first plan kept") + '</div>'
+      + '<div class="verdict ' + (pass ? "pass" : "fail") + '">' + (pass ? "Everyone is over the line." : esc(D.judges[s2.indexOf(lo2)].name) + " still scores " + lo2 + ". The target was " + target + ".") + '</div>'
+      + '<div class="nums"><span>lowest ' + lo1 + ' → ' + lo2 + '</span><span>average ' + mean(s1).toFixed(1) + ' → ' + mean(s2).toFixed(1) + '</span></div>'
+      + '<div class="card"><h2>Talk about it</h2><ul class="rules"><li>Who did your first plan leave out? Did you know when you made it?</li><li>What did you give up to bring them in, and who paid for it?</li><li>That is a trade-off: what you gain, what it costs, and who it costs.</li></ul></div>'
+      + '<details><summary>How the scoring works</summary><p style="margin:.6em 0 0">Each judge cares about the six priorities in different amounts, out of 100. A priority at ' + cfg("cap", 30) + ' gives a judge everything they wanted from it. These are invented preferences for a game, not facts about real people.</p>' + weightsTable() + '</details>'
+      + '<div class="row"><button class="btn ghost" data-go="again">Play again</button></div></div></div>';
+  }
+  app.innerHTML = h;
+}
+function allPlans(){
+  var cap = cfg("cap", 30), step = cfg("step", 5), total = cfg("total", 100), zeros = cfg("zeros", 1), n = N(), out = [], v = [];
+  (function rec(i, left){
+    if(i === n){if(left === 0 && v.filter(function(x){return x === 0}).length === zeros){var sc = scores(v); out.push({v: v.slice(), low: Math.min.apply(null, sc), mean: sum(sc) / sc.length})} return}
+    for(var x = 0; x <= cap && x <= left; x += step){v[i] = x; rec(i + 1, left - x)}
+  })(0, total);
+  out.sort(function(a, b){return b.low - a.low || b.mean - a.mean});
+  return out;
+}
+function renderTeacher(){
+  var plans = allPlans(), pass = plans.filter(function(p){return p.low >= D.target}), link = location.pathname + (SLUG ? "?set=" + encodeURIComponent(SLUG) : "");
+  app.innerHTML = '<div class="kicker">The 100-Point Challenge · for the teacher</div><h1>' + esc(D.name) + '</h1>'
+    + '<div class="grid"><div class="side"><div class="card"><h2>How to run it (about ten minutes)</h2><ol class="teach">'
+    + '<li>Groups of two to four around one phone or laptop, or the whole class from the projector. <a href="' + esc(link) + '">Open the students\' page</a>.</li>'
+    + '<li>Four minutes to agree a first plan. They know who judges, but not how much each judge cares about what.</li>'
+    + '<li><b>See who is happy</b> shows every judge\'s score and the priority that judge cares about most.</li>'
+    + '<li>One revision of up to ' + cfg("move", 15) + ' points, without seeing the new scores. Then the final result and three questions to talk about.</li>'
+    + '<li>The lowest score is the result: a high average must not hide a judge who was left out.</li></ol></div>'
+    + '<div class="card"><h2>What each judge cares about</h2><p class="foot" style="margin:0">Out of 100. Students see this only at the end.</p>' + weightsTable() + '</div></div>'
+    + '<div class="side"><div class="card"><h2>How hard is it?</h2><p>' + plans.length + ' plans are possible, and ' + pass.length + ' of them (' + (pass.length / plans.length * 100).toFixed(1) + '%) get every judge to ' + D.target + '.</p>'
+    + '<p style="margin:0">The best lowest score is ' + plans[0].low + '.</p></div>'
+    + '<div class="card"><h2>Five of the best plans</h2><table><tr><th>Lowest</th>' + D.priorities.map(function(p){return '<th>' + esc(p.label) + '</th>'}).join("") + '</tr>'
+    + plans.slice(0, 5).map(function(p){return '<tr><td>' + p.low + '</td>' + p.v.map(function(x){return '<td>' + x + '</td>'}).join("") + '</tr>'}).join("") + '</table></div></div></div>';
+}
+app.addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b || b.disabled) return;
+  var go = b.getAttribute("data-go"), step = cfg("step", 5), cap = cfg("cap", 30);
+  if(b.hasAttribute("data-d")){
+    var v = S.stage === "revise" ? S.b : S.a, i = +b.getAttribute("data-i"), x = v[i] + step * (+b.getAttribute("data-d"));
+    if(x < 0 || x > cap || (S.stage !== "first" && S.stage !== "revise")) return; v[i] = x;
+  }
+  else if(go === "first"){S.stage = "first"}
+  else if(go === "see"){if(problems(S.a) || S.first) return; S.first = S.a.slice(); S.b = S.a.slice(); S.stage = "seen"}
+  else if(go === "seen"){S.stage = "seen"}
+  else if(go === "revise"){S.stage = "revise"}
+  else if(go === "restore"){S.b = S.first.slice()}
+  else if(go === "keep"){S.b = S.first.slice(); S.stage = "final"; S.done = true}
+  else if(go === "lock"){if(S.done || problems(S.b) || moved(S.first, S.b) > cfg("move", 15)) return; S.stage = "final"; S.done = true}
+  else if(go === "again"){if(!confirm("Play again? This clears both plans.")) return; S = fresh(); S.stage = "first"}
+  else return;
+  save(); var y = window.scrollY; render(); window.scrollTo(0, b.hasAttribute("data-d") || go === "restore" ? y : 0);
+});
+function boot(d, note){
+  D = d; S = load(); document.title = d.name + " · The 100-Point Challenge";
+  render();
+  if(note) app.insertAdjacentHTML("afterbegin", '<p class="card" style="border-color:var(--warn)">' + esc(note) + '</p>');
+}
+if(SLUG && /^[a-z0-9-]+$/.test(SLUG)){
+  fetch("sets/" + SLUG + ".json").then(function(r){if(!r.ok) throw 0; return r.json()}).then(function(d){if(!valid(d)) throw 0; boot(d)})
+    .catch(function(){KEY = "hundred-points:example"; boot(EXAMPLE, "We couldn't find the set “" + SLUG + "”, so here is the example.")});
+} else boot(EXAMPLE);
+</script>
+</body>
+</html>

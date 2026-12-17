@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>The Weakest Link</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* An argument as a chain: numbered links down the page, each tagged with its argument move in the colours of
+   Write It Well. One link doesn't hold. Built for a projector first (fingers up for the line number); one column on a phone. */
+:root{
+  --bg:#EDF0F2; --paper:#FFFFFF; --ink:#16202A; --muted:#56626E; --line:#D3DAE0;
+  --accent:#1C5D7C; --on:#FFFFFF; --good:#2F7D58; --bad:#B4402F; --warn:#B7791F; --tint:#E3EEF4;
+  --pos:#1f5fbf; --rea:#7c3aed; --evi:#0f766e; --src:#b45309; --cou:#be123c; --res:#9d174d; --tra:#4d7c0f; --con:#334155;
+  --serif:Literata,Georgia,serif; --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10161C; --paper:#18212A; --ink:#E3E9EF; --muted:#98A4B0; --line:#2B3642;
+  --accent:#72B5D8; --on:#0D1418; --good:#5DBE8E; --bad:#EE8573; --warn:#E3B04B; --tint:#1D2C38;
+  --pos:#7fb0f5; --rea:#b79cf7; --evi:#4fc3b7; --src:#e5a04e; --cou:#f2889d; --res:#e58bbb; --tra:#a3c85a; --con:#a9b6c6; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:clamp(17px,.75vw + 11px,24px);line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.app{max-width:1320px;margin:0 auto;padding:20px max(18px,env(safe-area-inset-right,0px)) 40px max(18px,env(safe-area-inset-left,0px))}
+.kicker{font-family:var(--mono);font-size:.62em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,3.6vw,60px);line-height:1.05;margin:.15em 0 .35em;text-wrap:balance}
+h2{font-family:var(--serif);font-weight:600;font-size:1.25em;margin:0 0 .4em}
+p{margin:0 0 .7em;max-width:64ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.side{display:grid;gap:16px}
+.btn{border:0;border-radius:12px;padding:.6em 1.1em;font-weight:600;background:var(--accent);color:var(--on);line-height:1.2}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.big{font-size:1.1em;padding:.75em 1.4em}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.foot{font-size:.72em;color:var(--muted)}
+.lead{color:var(--muted);font-style:italic;margin-bottom:.8em}
+
+/* the chain */
+.chain{display:grid;gap:6px;list-style:none;margin:0;padding:0}
+h1.arg{font-size:clamp(26px,2.5vw,42px);margin-bottom:.15em}
+.lead{margin-bottom:.6em}
+.link{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;width:100%;text-align:left;background:var(--paper);border:2px solid var(--line);border-left:8px solid var(--mv);border-radius:12px;padding:.4em .8em .45em}
+.link .n{grid-row:1 / span 2;font-family:var(--mono);font-weight:600;font-size:1.5em;line-height:1.1;color:var(--muted);min-width:1.2em;text-align:center}
+.link .mv{font-family:var(--mono);font-size:.62em;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mv)}
+.link .t{font-family:var(--serif);font-size:1em;line-height:1.3}
+.link.sel{border-color:var(--accent);border-left-color:var(--mv);background:var(--tint)}
+.link.wrong{opacity:.55}
+.link.wrong .t{text-decoration:none}
+.link.weak{border-color:var(--bad);border-left-color:var(--bad)}
+.link.weak .t{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.link .note{grid-column:2;font-family:var(--sans);font-size:.8em;font-weight:600;color:var(--bad)}
+.link.fixed{border-color:var(--good);border-left-color:var(--good)}
+.link.fixed .note{color:var(--good)}
+.pos{--mv:var(--pos)} .rea{--mv:var(--rea)} .evi{--mv:var(--evi)} .src{--mv:var(--src)} .cou{--mv:var(--cou)} .res{--mv:var(--res)} .tra{--mv:var(--tra)} .con{--mv:var(--con)}
+.pts{font-family:var(--mono);font-weight:600;font-size:clamp(40px,5vw,84px);line-height:1;font-variant-numeric:tabular-nums}
+.pts small{font-size:.32em;color:var(--muted);font-weight:500}
+.verdict{font-family:var(--serif);font-size:1.3em;font-weight:600;line-height:1.2}
+.verdict.pass{color:var(--good)} .verdict.fail{color:var(--bad)}
+.legend{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.legend li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;font-size:.86em}
+.legend b{font-family:var(--mono);font-size:.74em;letter-spacing:.06em;text-transform:uppercase;color:var(--mv);white-space:nowrap}
+.teach li{margin-bottom:.45em}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+/* The built-in example. A set from ?set=<slug> (sets/<slug>.json) has the same shape:
+   rounds of {title, lead, lines: [{move, text}], weak: index of the weak line, why, fix}. */
+var EXAMPLE = {
+  name: "The Weakest Link", topic: "everyday decisions",
+  rounds: [
+    {title: "The canteen goes cashless", lead: "The canteen manager, to the staff council",
+     lines: [{move: "pos", text: "The canteen should stop taking cash at three of its four tills."},
+       {move: "rea", text: "Paying by card is faster, so the queue at lunchtime gets shorter."},
+       {move: "evi", text: "I once waited ages behind somebody counting out coins."},
+       {move: "cou", text: "Some visitors and some older colleagues prefer to pay in cash."},
+       {move: "res", text: "One till at the side would still take cash, so nobody is turned away."},
+       {move: "con", text: "Three card-only tills from October would shorten the queue and shut nobody out."}],
+     weak: 2, why: "One memory of one slow customer is a story, not evidence.", fix: "In a week-long test, a card payment took 9 seconds on average and a cash payment 31."},
+    {title: "Lectures at ten", lead: "A student representative, to the dean",
+     lines: [{move: "pos", text: "First-year lectures should start at ten o'clock, not at eight."},
+       {move: "rea", text: "Students who have slept enough concentrate better."},
+       {move: "evi", text: "At a university that moved its first lecture to ten, attendance at it rose from 61 to 78 per cent."},
+       {move: "cou", text: "A later start pushes teaching into the evening, when many students have jobs."},
+       {move: "res", text: "Only first-year lectures would move, and none would finish after five."},
+       {move: "con", text: "So lectures should be replaced with videos that students can watch at any time."}],
+     weak: 5, why: "The conclusion argues for something new. Nothing before it is about videos.", fix: "So a ten o'clock start for first-years would raise attendance without costing anyone an evening."},
+    {title: "A dog in the office", lead: "An office manager, to the directors",
+     lines: [{move: "pos", text: "Staff should be allowed to bring their dogs to the office on Fridays."},
+       {move: "rea", text: "Dogs in the office are a good idea, because it is good to have dogs around."},
+       {move: "evi", text: "After a three-month trial in our Leeds office, 70 per cent of staff said that Fridays felt less stressful."},
+       {move: "cou", text: "Some colleagues are allergic to dogs, and some are afraid of them."},
+       {move: "res", text: "One floor would stay dog-free, and no more than four dogs could be signed up for any Friday."},
+       {move: "con", text: "A three-month trial here would show whether it works for us too."}],
+     weak: 1, why: "The reasoning goes round in a circle: dogs are good because dogs are good.", fix: "A dog gets people away from their desks and talking to colleagues they would not normally meet."}]
+};
+var MOVES = {pos: ["Position", "what the writer wants"], rea: ["Reasoning", "why it makes sense"], evi: ["Evidence", "a fact or figure that backs it up"],
+  src: ["Source check", "why the evidence can be trusted"], cou: ["Counter-argument", "the best point against"], res: ["Response", "the answer to that point"],
+  tra: ["Trade-off", "what is gained and what it costs"], con: ["Conclusion", "what follows from all of this"]};
+var Q = new URLSearchParams(location.search), SLUG = (Q.get("set") || "").toLowerCase(), TEACHER = Q.has("teacher");
+var D = null, S = null, KEY = "weakest-link:" + (SLUG || "example"), app = document.getElementById("app");
+function esc(s){return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
+function fresh(){return {stage:"intro", i:0, sel:null, wrong:[], shown:false, pts:[]}}
+function load(){try{var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.stage && Array.isArray(s.pts) && s.i < D.rounds.length) return s}catch(e){} return fresh()}
+function valid(d){return d && typeof d.name === "string" && Array.isArray(d.rounds) && d.rounds.length && d.rounds.every(function(r){
+  return typeof r.title === "string" && Array.isArray(r.lines) && r.lines.length >= 3 && r.weak >= 0 && r.weak < r.lines.length && r.lines.every(function(l){return MOVES[l.move] && typeof l.text === "string"})})}
+function total(){return S.pts.reduce(function(a, b){return a + b}, 0)}
+function head(sub){return '<div class="kicker">The Weakest Link' + (D.topic ? " · " + esc(D.topic) : "") + (sub ? " · " + sub : "") + '</div>'}
+function legend(only){return '<ul class="legend">' + Object.keys(MOVES).filter(function(k){return !only || only[k]}).map(function(k){
+  return '<li class="' + k + '"><b>' + MOVES[k][0] + '</b><span>' + MOVES[k][1] + '</span></li>'}).join("") + '</ul>'}
+function chain(r, mode){   // mode: "play" | "shown" | "key"
+  return '<ol class="chain">' + r.lines.map(function(l, k){
+    var weak = k === r.weak, cls = l.move, note = "", text = esc(l.text), tag = "button", attr = ' data-pick="' + k + '"';
+    if(mode === "play"){
+      if(S.wrong.indexOf(k) >= 0){cls += " wrong"; note = '<span class="note">Not this one: it does its job.</span>'; attr += " disabled"}
+      else if(S.sel === k) cls += " sel";
+      attr += ' aria-pressed="' + (S.sel === k) + '"';
+    } else {tag = "div"; attr = ""; if(weak){cls += " weak"; note = '<span class="note">The weakest link</span>'}}
+    return '<li><' + tag + ' class="link ' + cls + '"' + attr + '><span class="n">' + (k + 1) + '</span><span class="mv">' + MOVES[l.move][0] + '</span><span class="t">' + text + '</span>' + note + '</' + tag + '>'
+      + (mode !== "play" && weak ? '<div class="link fixed ' + l.move + '" style="margin-top:8px"><span class="n">' + (k + 1) + '</span><span class="mv">' + MOVES[l.move][0] + '</span><span class="t">' + esc(r.fix) + '</span><span class="note">A stronger version</span></div>' : "")
+      + '</li>';
+  }).join("") + '</ol>';
+}
+function render(){
+  if(TEACHER) return renderTeacher();
+  var h = "", n = D.rounds.length;
+  if(S.stage === "intro"){
+    var used = {}; D.rounds.forEach(function(r){r.lines.forEach(function(l){used[l.move] = 1})});
+    h = head() + '<h1>One link doesn\'t hold</h1><div class="grid"><div class="side"><p style="font-size:1.08em;margin:0">You will see ' + (n === 3 ? "three" : n) + ' short arguments. Every sentence is labelled with the job it should do. In each argument, <b>one sentence doesn\'t do its job</b>. Agree which one, and how you would fix it.</p>'
+      + '<p style="margin:0">Right first time: 2 points. Right second time: 1 point.</p>'
+      + '<div class="row"><button class="btn big" data-go="start">Start</button></div>'
+      + '<p class="foot" style="margin:0">On the projector: talk in your group, then hold up fingers for the line number. A missing move is never the weak link: look for a sentence that is there and fails. Everything here is invented for the game: the people, the figures and the sources.</p></div>'
+      + '<div class="card"><h2>The moves</h2>' + legend(used) + '</div></div>';
+  } else if(S.stage === "play"){
+    var r = D.rounds[S.i];
+    h = head("argument " + (S.i + 1) + " of " + n) + '<h1 class="arg">' + esc(r.title) + '</h1><p class="lead">' + esc(r.lead) + '</p><div class="grid"><div>' + chain(r, S.shown ? "shown" : "play") + '</div><div class="side">';
+    if(!S.shown){
+      h += '<div class="card"><h2>Which sentence is the weakest link?</h2><p style="margin:0">' + (S.wrong.length ? "One more try, for 1 point." : "Tap it, then lock it in. Say why before you tap.") + '</p></div>'
+        + '<div class="row"><button class="btn big" data-go="lock"' + (S.sel == null ? " disabled" : "") + '>Lock it in' + (S.sel != null ? ": line " + (S.sel + 1) : "") + '</button></div>';
+    } else {
+      var p = S.pts[S.i], last = S.i === n - 1;
+      h += '<div class="verdict ' + (p ? "pass" : "fail") + '">' + (p === 2 ? "Right first time: 2 points." : p === 1 ? "Right second time: 1 point." : "It was line " + (r.weak + 1) + ".") + '</div>'
+        + '<div class="card"><h2>Why it doesn\'t hold</h2><p style="margin:0">' + esc(r.why) + '</p></div>'
+        + '<div class="row"><button class="btn big" data-go="next">' + (last ? "See the score" : "Next argument") + '</button></div>';
+    }
+    h += '<div class="pts">' + total() + '<small> / ' + (n * 2) + ' points</small></div></div></div>';
+  } else {
+    var t = total();
+    h = head() + '<h1>' + (t === n * 2 ? "Every chain mended" : t >= n ? "Good eyes" : "Tricky links") + '</h1><div class="grid"><div class="side"><div class="pts">' + t + '<small> / ' + (n * 2) + ' points</small></div>'
+      + '<div class="card"><h2>Before you write</h2><p style="margin:0">Check your own argument the same way: does each sentence do the job it is there for? Evidence has to be about your claim. A response has to answer the objection. A conclusion can only claim what the argument has shown.</p></div>'
+      + '<div class="row"><button class="btn ghost" data-go="again">Play again</button></div></div>'
+      + '<div class="card"><h2>The moves</h2>' + legend() + '</div></div>';
+  }
+  app.innerHTML = h;
+}
+function renderTeacher(){
+  var link = location.pathname + (SLUG ? "?set=" + encodeURIComponent(SLUG) : "");
+  app.innerHTML = head("for the teacher") + '<h1>Answers</h1><div class="card" style="margin-bottom:18px"><h2>How to run it (five to eight minutes)</h2><ol class="teach" style="margin:0">'
+    + '<li>From the projector, or groups on a phone. <a href="' + esc(link) + '">Open the students\' page</a>.</li>'
+    + '<li>Groups read the argument and agree which sentence doesn\'t do its job, and why. On the projector they hold up fingers for the line number; tap the majority\'s line and lock it in.</li>'
+    + '<li>Before you reveal, ask one group for its reason. After the reveal, ask how they would have fixed the sentence, then compare with the stronger version.</li>'
+    + '<li>Two points for right first time, one for the second try. The points are a game score only.</li></ol></div>'
+    + D.rounds.map(function(r, i){return '<div class="kicker">Argument ' + (i + 1) + '</div><h2>' + esc(r.title) + '</h2><p class="lead">' + esc(r.lead) + '</p>' + chain(r, "key")
+        + '<p style="margin:.7em 0 1.6em"><b>Why:</b> ' + esc(r.why) + '</p>'}).join("");
+}
+app.addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b || b.disabled) return;
+  var go = b.getAttribute("data-go"), keep = false;
+  if(b.hasAttribute("data-pick")){if(S.shown) return; var k = +b.getAttribute("data-pick"); S.sel = S.sel === k ? null : k; keep = true}
+  else if(go === "start"){S.stage = "play"}
+  else if(go === "lock"){
+    if(S.sel == null || S.shown) return;
+    var r = D.rounds[S.i];
+    if(S.sel === r.weak){S.pts[S.i] = S.wrong.length ? 1 : 2; S.shown = true}
+    else {S.wrong.push(S.sel); if(S.wrong.length >= 2){S.pts[S.i] = 0; S.shown = true}}
+    S.sel = null; keep = true;
+  }
+  else if(go === "next"){if(S.i >= D.rounds.length - 1) S.stage = "end"; else {S.i++; S.sel = null; S.wrong = []; S.shown = false}}
+  else if(go === "again"){S = fresh(); S.stage = "play"}
+  else return;
+  save(); var y = window.scrollY; render(); window.scrollTo(0, keep ? y : 0);
+});
+function boot(d, note){
+  D = d; S = load(); document.title = "The Weakest Link" + (d.topic ? " · " + d.topic : "");
+  render();
+  if(note) app.insertAdjacentHTML("afterbegin", '<p class="card" style="border-color:var(--warn)">' + esc(note) + '</p>');
+}
+if(SLUG && /^[a-z0-9-]+$/.test(SLUG)){
+  fetch("sets/" + SLUG + ".json").then(function(r){if(!r.ok) throw 0; return r.json()}).then(function(d){if(!valid(d)) throw 0; boot(d)})
+    .catch(function(){KEY = "weakest-link:example"; boot(EXAMPLE, "We couldn't find the set “" + SLUG + "”, so here is the example.")});
+} else boot(EXAMPLE);
+</script>
+</body>
+</html>

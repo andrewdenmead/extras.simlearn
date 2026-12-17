@@ -1,0 +1,93 @@
+{
+ "name": "Festival on a Budget",
+ "story": "Saltmarsh Weekend, a music festival for 12,000 people, finally has a sponsor, and 100 points of the sponsor's money to share out. Four groups will judge your plan. If any of them scores it under 50, there is no festival next year.",
+ "resource": "points of the sponsor's money",
+ "unit": "points",
+ "target": 50,
+ "priorities": [
+  {
+   "id": "p1",
+   "label": "Cheaper tickets",
+   "hint": "a weekend ticket for less"
+  },
+  {
+   "id": "p2",
+   "label": "A bigger headline act",
+   "hint": "a name people travel for"
+  },
+  {
+   "id": "p3",
+   "label": "The sponsor's name everywhere",
+   "hint": "on the stages, the wristbands and the cups"
+  },
+  {
+   "id": "p4",
+   "label": "Sound, lights and screens",
+   "hint": "a show that looks and sounds big"
+  },
+  {
+   "id": "p5",
+   "label": "Late buses home",
+   "hint": "every half hour until 2 am"
+  },
+  {
+   "id": "p6",
+   "label": "Quiet after midnight and a clean-up crew",
+   "hint": "sound limits, litter teams, the field put right"
+  }
+ ],
+ "judges": [
+  {
+   "id": "j1",
+   "name": "Fans",
+   "why": "They pay for the ticket and stand in the field.",
+   "weights": {
+    "p1": 35,
+    "p2": 25,
+    "p3": 0,
+    "p4": 20,
+    "p5": 15,
+    "p6": 5
+   }
+  },
+  {
+   "id": "j2",
+   "name": "The sponsor",
+   "why": "A soft-drinks brand that wants to be seen and remembered.",
+   "weights": {
+    "p1": 10,
+    "p2": 30,
+    "p3": 40,
+    "p4": 15,
+    "p5": 0,
+    "p6": 5
+   }
+  },
+  {
+   "id": "j3",
+   "name": "The performers",
+   "why": "They want to sound good and to be paid properly.",
+   "weights": {
+    "p1": 10,
+    "p2": 30,
+    "p3": 0,
+    "p4": 45,
+    "p5": 5,
+    "p6": 10
+   }
+  },
+  {
+   "id": "j4",
+   "name": "The neighbours",
+   "why": "They live 400 metres from the main stage.",
+   "weights": {
+    "p1": 10,
+    "p2": 5,
+    "p3": 0,
+    "p4": 5,
+    "p5": 35,
+    "p6": 45
+   }
+  }
+ ]
+}

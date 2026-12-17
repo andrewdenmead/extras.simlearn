@@ -1,0 +1,105 @@
+{
+ "name": "The Weakest Link",
+ "topic": "design decisions",
+ "rounds": [
+  {
+   "title": "The yellow cover",
+   "lead": "A designer, to the publisher of a crime novel",
+   "lines": [
+    {
+     "move": "pos",
+     "text": "The cover of this crime novel should be bright yellow."
+    },
+    {
+     "move": "rea",
+     "text": "On a table of dark crime covers, the bright one gets picked up first."
+    },
+    {
+     "move": "evi",
+     "text": "My flatmates all liked the yellow one best."
+    },
+    {
+     "move": "cou",
+     "text": "The author thinks yellow makes it look like a comedy."
+    },
+    {
+     "move": "res",
+     "text": "The title is set in heavy, cracked letters, and a red stain runs across the spine, so nobody will expect jokes."
+    },
+    {
+     "move": "con",
+     "text": "Yellow, with dark type, is the cover that will sell."
+    }
+   ],
+   "weak": 2,
+   "why": "Three flatmates are not the readers, and liking a cover is not the same as picking it up in a shop.",
+   "fix": "In a bookshop test, 31 of 50 shoppers picked up the yellow version before the black one."
+  },
+  {
+   "title": "The app icon",
+   "lead": "A product designer, to her team",
+   "lines": [
+    {
+     "move": "pos",
+     "text": "We should redraw the app icon as a simple white bird on blue."
+    },
+    {
+     "move": "rea",
+     "text": "The icon we have now has too much detail to read at small sizes."
+    },
+    {
+     "move": "evi",
+     "text": "In our test, people found the new icon on a full phone screen in 1.2 seconds, against 2.9 for the old one."
+    },
+    {
+     "move": "cou",
+     "text": "People who have used the app for years may not recognise it after the change."
+    },
+    {
+     "move": "res",
+     "text": "We would keep the same blue, and show the old and new icons side by side in the update notes for a month."
+    },
+    {
+     "move": "con",
+     "text": "So we should also rename the app and change its colours."
+    }
+   ],
+   "weak": 5,
+   "why": "The conclusion asks for more than the argument supports, and it contradicts the promise to keep the blue.",
+   "fix": "So we should switch to the simpler icon, and keep the blue."
+  },
+  {
+   "title": "The school chair",
+   "lead": "An industrial designer, to a school furniture company",
+   "lines": [
+    {
+     "move": "pos",
+     "text": "The new school chair should be moulded in one piece."
+    },
+    {
+     "move": "rea",
+     "text": "One piece is better, because it is better to have fewer pieces."
+    },
+    {
+     "move": "evi",
+     "text": "The caretaker's repair log shows that 80 of the 96 chairs repaired last year had broken at a joint."
+    },
+    {
+     "move": "cou",
+     "text": "A chair moulded in one piece can't be repaired when it cracks."
+    },
+    {
+     "move": "res",
+     "text": "The plastic can be ground down and moulded again, and the maker will take cracked chairs back."
+    },
+    {
+     "move": "con",
+     "text": "One piece means fewer repairs, and a second life for the chairs that do break."
+    }
+   ],
+   "weak": 1,
+   "why": "The reasoning goes round in a circle: it says one piece is better because fewer pieces are better.",
+   "fix": "Pupils rock on their chairs, and chairs break at the joints: one piece has none."
+  }
+ ]
+}
