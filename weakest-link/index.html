@@ -63,6 +63,7 @@ h1.arg{font-size:clamp(26px,2.5vw,42px);margin-bottom:.15em}
 .mend{text-align:left;font-family:var(--serif);font-size:.98em;line-height:1.3;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:.5em .75em}
 .mend.right{border-color:var(--good)} .mend.miss{border-color:var(--bad);text-decoration:line-through;color:var(--muted)} .mend.off{opacity:.5}
 .mend[disabled]{cursor:default}
+.mend.lab{font-family:var(--sans)} .mend.lab b{display:block} .mend.lab span{font-size:.86em;color:var(--muted)}
 .pts{font-family:var(--mono);font-weight:600;font-size:clamp(40px,5vw,84px);line-height:1;font-variant-numeric:tabular-nums}
 .pts small{font-size:.32em;color:var(--muted);font-weight:500}
 .verdict{font-family:var(--serif);font-size:1.3em;font-weight:600;line-height:1.2}
@@ -109,17 +110,38 @@ var EXAMPLE = {
 var MOVES = {pos: ["Position", "what the writer wants"], rea: ["Reasoning", "why it makes sense"], evi: ["Evidence", "a fact or figure that backs it up"],
   src: ["Source check", "why the evidence can be trusted"], cou: ["Counter-argument", "the best point against"], res: ["Response", "the answer to that point"],
   tra: ["Trade-off", "what is gained and what it costs"], con: ["Conclusion", "what follows from all of this"]};
+/* The labels for the naming step: the eight fallacies of Mind the Fallacy and the eight biases of Bias Check, with their guides' definitions. */
+var LABELS = {
+  "Ad hominem": "Attacking the person making the argument instead of the argument itself.",
+  "Straw man": "Twisting someone's point into a weaker or more extreme version, then attacking that.",
+  "Hasty generalisation": "Drawing a big conclusion from a few examples.",
+  "False dilemma": "Offering only two options when there are more.",
+  "Slippery slope": "Claiming one small step will lead, step by step, to disaster, without showing why.",
+  "Appeal to tradition": "Saying something is right because it has always been done that way.",
+  "Appeal to novelty": "Saying something is better simply because it's new.",
+  "False cause": "Assuming that because one thing came after another, the first caused the second.",
+  "Confirmation bias": "Noticing and believing what supports your view, and ignoring the rest.",
+  "Status quo bias": "Preferring things to stay as they are, simply because change feels risky.",
+  "Algorithm aversion": "Losing trust in a machine after one mistake, even when it makes fewer mistakes than people.",
+  "Automation bias": "Trusting a machine's answer too much, even when common sense says something is wrong.",
+  "Availability heuristic": "Judging how likely something is by how easily a vivid example comes to mind, instead of by numbers.",
+  "Anchoring": "Letting the first number you hear shape every judgement that follows.",
+  "Loss aversion": "Feeling a loss much more strongly than a gain of the same size.",
+  "Hindsight bias": "Believing, after something has happened, that you knew it all along."
+};
 var Q = new URLSearchParams(location.search), SLUG = (Q.get("set") || "").toLowerCase(), TEACHER = Q.has("teacher");
 var D = null, S = null, KEY = "weakest-link:" + (SLUG || "example"), app = document.getElementById("app");
 function esc(s){return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
-function fresh(){return {stage:"intro", i:0, sel:null, wrong:[], shown:false, mend:null, pts:[]}}
+function fresh(){return {stage:"intro", i:0, sel:null, wrong:[], shown:false, named:null, said:false, mend:null, pts:[]}}
 function hasMend(r){return Array.isArray(r.options) && r.options.length >= 2}
 function mendList(r, i){   // the stronger version and the two that only look stronger, in an order that depends on the round
   var xs = [{text: r.fix, right: true}].concat(r.options.map(function(o){return {text: o.text, why: o.why_not}})), k = i % xs.length;
   return xs.slice(k).concat(xs.slice(0, k));
 }
-function maxPts(){return D.rounds.reduce(function(t, r){return t + 2 + (hasMend(r) ? 1 : 0)}, 0)}
+function hasName(r){return r.name && LABELS[r.name.answer] && Array.isArray(r.name.others) && r.name.others.length >= 2}
+function nameList(r, i){var xs = [r.name.answer].concat(r.name.others), k = (i + 1) % xs.length; return xs.slice(k).concat(xs.slice(0, k))}
+function maxPts(){return D.rounds.reduce(function(t, r){return t + 2 + (hasName(r) ? 1 : 0) + (hasMend(r) ? 1 : 0)}, 0)}
 function load(){try{var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.stage && Array.isArray(s.pts) && s.i < D.rounds.length) return s}catch(e){} return fresh()}
 function valid(d){return d && typeof d.name === "string" && Array.isArray(d.rounds) && d.rounds.length && d.rounds.every(function(r){
   return typeof r.title === "string" && Array.isArray(r.lines) && r.lines.length >= 3 && r.weak >= 0 && r.weak < r.lines.length && r.lines.every(function(l){return MOVES[l.move] && typeof l.text === "string"})})}
@@ -136,7 +158,7 @@ function chain(r, mode){   // mode: "play" | "shown" | "key"
       attr += ' aria-pressed="' + (S.sel === k) + '"';
     } else {tag = "div"; attr = ""; if(weak){cls += " weak"; note = '<span class="note">The weakest link</span>'}}
     return '<li><' + tag + ' class="link ' + cls + '"' + attr + '><span class="n">' + (k + 1) + '</span><span class="mv">' + MOVES[l.move][0] + '</span><span class="t">' + text + '</span>' + note + '</' + tag + '>'
-      + (mode !== "play" && weak && !(mode === "shown" && hasMend(r) && !S.mend) ? '<div class="link fixed ' + l.move + '" style="margin-top:8px"><span class="n">' + (k + 1) + '</span><span class="mv">' + MOVES[l.move][0] + '</span><span class="t">' + esc(r.fix) + '</span><span class="note">A stronger version</span></div>' : "")
+      + (mode !== "play" && weak && !(mode === "shown" && ((hasMend(r) && !S.mend) || (hasName(r) && !S.named))) ? '<div class="link fixed ' + l.move + '" style="margin-top:8px"><span class="n">' + (k + 1) + '</span><span class="mv">' + MOVES[l.move][0] + '</span><span class="t">' + esc(r.fix) + '</span><span class="note">A stronger version</span></div>' : "")
       + '</li>';
   }).join("") + '</ol>';
 }
@@ -146,7 +168,7 @@ function render(){
   if(S.stage === "intro"){
     var used = {}; D.rounds.forEach(function(r){r.lines.forEach(function(l){used[l.move] = 1})});
     h = head() + '<h1>One link doesn\'t hold</h1><div class="grid"><div class="side"><p style="font-size:1.08em;margin:0">You will see ' + (n === 3 ? "three" : n) + ' short arguments. Every sentence is labelled with the job it should do. In each argument, <b>one sentence doesn\'t do its job</b>. Agree which one, and how you would fix it.</p>'
-      + '<p style="margin:0">Finding it first time: 2 points. Second time: 1 point.' + (D.rounds.some(hasMend) ? " Then you mend it: choose the sentence that does the job, for 1 more point. Careful: the other two only look stronger." : "") + '</p>'
+      + '<p style="margin:0">Finding it first time: 2 points. Second time: 1 point.' + (D.rounds.some(hasName) ? " Then you name what is wrong with it, for 1 point." : "") + (D.rounds.some(hasMend) ? " Then you mend it: say your own version, and choose the sentence that does the job, for 1 more." : "") + '</p>'
       + '<div class="row"><button class="btn big" data-go="start">Start</button></div>'
       + '<p class="foot" style="margin:0">On the projector: talk in your group, then hold up fingers for the line number. A missing move is never the weak link: look for a sentence that is there and fails. Everything here is invented for the game: the people, the figures and the sources.</p></div>'
       + '<div class="card"><h2>The moves</h2>' + legend(used) + '</div></div>';
@@ -157,16 +179,25 @@ function render(){
       h += '<div class="card"><h2>Which sentence is the weakest link?</h2><p style="margin:0">' + (S.wrong.length ? "One more try, for 1 point." : "Tap it, then lock it in. Say why before you tap.") + '</p></div>'
         + '<div class="row"><button class="btn big" data-go="lock"' + (S.sel == null ? " disabled" : "") + '>Lock it in' + (S.sel != null ? ": line " + (S.sel + 1) : "") + '</button></div>';
     } else {
-      var p = S.found, last = S.i === n - 1, mending = hasMend(r) && !S.mend;
-      h += '<div class="verdict ' + (p ? "pass" : "fail") + '">' + (p === 2 ? "Right first time: 2 points." : p === 1 ? "Right second time: 1 point." : "It was line " + (r.weak + 1) + ".") + '</div>'
-        + '<div class="card"><h2>Why it doesn\'t hold</h2><p style="margin:0">' + esc(r.why) + '</p></div>';
-      if(hasMend(r)){
-        var xs = mendList(r, S.i);
-        h += '<div class="card"><h2>' + (mending ? "Now mend it" : S.mend.right ? "Mended: 1 point." : "Not that one.") + '</h2><p>' + (mending ? "Which sentence would do the job of line " + (r.weak + 1) + "? Agree, then tap. One try, 1 point." : S.mend.right ? "That sentence does the job." : esc(xs[S.mend.k].why || "")) + '</p><div class="mends">'
-          + xs.map(function(x, k){var cls = mending ? "" : x.right ? " right" : S.mend.k === k ? " miss" : " off";
-              return '<button class="mend' + cls + '" data-mend="' + k + '"' + (mending ? "" : " disabled") + '>' + esc(x.text) + '</button>'}).join("") + '</div></div>';
+      var p = S.found, last = S.i === n - 1, naming = hasName(r) && !S.named, mending = hasMend(r) && !S.mend, ln = r.weak + 1;
+      h += '<div class="verdict ' + (p ? "pass" : "fail") + '">' + (p === 2 ? "Right first time: 2 points." : p === 1 ? "Right second time: 1 point." : "It was line " + ln + ".") + '</div>';
+      if(naming){
+        var bias = r.name.kind === "bias";
+        h += '<div class="card"><h2>Now name it</h2><p>' + (bias ? "Why might the speaker believe line " + ln + "? Which bias explains it best?" : "What is wrong with line " + ln + "? Which fallacy is it?") + ' One try, 1 point.</p><div class="mends">'
+          + nameList(r, S.i).map(function(x, k){return '<button class="mend lab" data-name="' + k + '"><b>' + esc(x) + '</b><span>' + esc(LABELS[x] || "") + '</span></button>'}).join("") + '</div></div>';
+      } else {
+        if(hasName(r)) h += '<div class="card"><h2>' + (S.named.right ? "Named: 1 point." : "Not quite.") + ' ' + esc(r.name.answer) + '</h2><p style="margin:0"><i>' + esc(LABELS[r.name.answer]) + '</i> ' + esc(r.why) + '</p></div>';
+        else h += '<div class="card"><h2>Why it doesn\'t hold</h2><p style="margin:0">' + esc(r.why) + '</p></div>';
+        if(mending && !S.said){
+          h += '<div class="card"><h2>Now mend it</h2><p>How would you rewrite line ' + ln + ' so that it does its job? Say your version out loud first.</p><div class="row"><button class="btn" data-go="said">We\'ve said ours: show three versions</button></div></div>';
+        } else if(hasMend(r)){
+          var xs = mendList(r, S.i);
+          h += '<div class="card"><h2>' + (mending ? "Which one does the job?" : S.mend.right ? "Mended: 1 point." : "Not that one.") + '</h2><p>' + (mending ? "Was yours like one of these? Two only look stronger. One try, 1 point." : S.mend.right ? "That sentence does the job." : esc(xs[S.mend.k].why || "")) + '</p><div class="mends">'
+            + xs.map(function(x, k){var cls = mending ? "" : x.right ? " right" : S.mend.k === k ? " miss" : " off";
+                return '<button class="mend' + cls + '" data-mend="' + k + '"' + (mending ? "" : " disabled") + '>' + esc(x.text) + '</button>'}).join("") + '</div></div>';
+        }
+        if(!mending) h += '<div class="row"><button class="btn big" data-go="next">' + (last ? "See the score" : "Next argument") + '</button></div>';
       }
-      if(!mending) h += '<div class="row"><button class="btn big" data-go="next">' + (last ? "See the score" : "Next argument") + '</button></div>';
     }
     h += '<div class="pts">' + total() + '<small> / ' + maxPts() + ' points</small></div></div></div>';
   } else {
@@ -184,9 +215,10 @@ function renderTeacher(){
     + '<li>From the projector, or groups on a phone. <a href="' + esc(link) + '">Open the students\' page</a>.</li>'
     + '<li>Groups read the argument and agree which sentence doesn\'t do its job, and why. On the projector they hold up fingers for the line number; tap the majority\'s line and lock it in.</li>'
     + '<li>Before you reveal, ask one group for its reason. After the reveal, ask how they would have fixed the sentence, then compare with the stronger version.</li>'
-    + '<li>Two points for right first time, one for the second try, and one more for choosing the sentence that mends it. The points are a game score only.</li></ol></div>'
+    + '<li>Two points for right first time, one for the second try, one for naming the fallacy or bias, and one for choosing the sentence that mends it. Before the three versions appear, ask a group to say its own fix. The points are a game score only.</li></ol></div>'
     + D.rounds.map(function(r, i){return '<div class="kicker">Argument ' + (i + 1) + '</div><h2>' + esc(r.title) + '</h2><p class="lead">' + esc(r.lead) + '</p>' + chain(r, "key")
         + '<p style="margin:.7em 0 ' + (hasMend(r) ? ".5em" : "1.6em") + '"><b>Why:</b> ' + esc(r.why) + '</p>'
+        + (hasName(r) ? '<p style="margin:0 0 .5em"><b>Name it:</b> ' + esc(r.name.answer) + ' (not ' + r.name.others.map(esc).join(" or ") + ')</p>' : "")
         + (hasMend(r) ? '<p style="margin:0 0 1.6em"><b>The two that only look stronger:</b><br>' + r.options.map(function(o){return "“" + esc(o.text) + "” " + esc(o.why_not)}).join("<br>") + '</p>' : "")}).join("");
 }
 app.addEventListener("click", function(e){
@@ -201,11 +233,16 @@ app.addEventListener("click", function(e){
     else {S.wrong.push(S.sel); if(S.wrong.length >= 2){S.found = 0; S.pts[S.i] = 0; S.shown = true}}
     S.sel = null; keep = true;
   }
+  else if(b.hasAttribute("data-name")){
+    var rn = D.rounds[S.i]; if(!S.shown || S.named || !hasName(rn)) return;
+    var kn = +b.getAttribute("data-name"), okn = nameList(rn, S.i)[kn] === rn.name.answer; S.named = {k: kn, right: okn}; if(okn) S.pts[S.i] = (S.pts[S.i] || 0) + 1; keep = true;
+  }
+  else if(go === "said"){S.said = true; keep = true}
   else if(b.hasAttribute("data-mend")){
-    var rr = D.rounds[S.i]; if(!S.shown || S.mend || !hasMend(rr)) return;
+    var rr = D.rounds[S.i]; if(!S.shown || S.mend || !hasMend(rr) || (hasName(rr) && !S.named)) return;
     var kk = +b.getAttribute("data-mend"), ok = !!mendList(rr, S.i)[kk].right; S.mend = {k: kk, right: ok}; if(ok) S.pts[S.i] = (S.pts[S.i] || 0) + 1; keep = true;
   }
-  else if(go === "next"){var cur = D.rounds[S.i]; if(hasMend(cur) && !S.mend) return; if(S.i >= D.rounds.length - 1) S.stage = "end"; else {S.i++; S.sel = null; S.wrong = []; S.shown = false; S.mend = null}}
+  else if(go === "next"){var cur = D.rounds[S.i]; if(hasMend(cur) && !S.mend) return; if(S.i >= D.rounds.length - 1) S.stage = "end"; else {S.i++; S.sel = null; S.wrong = []; S.shown = false; S.named = null; S.said = false; S.mend = null}}
   else if(go === "again"){S = fresh(); S.stage = "play"}
   else return;
   save(); var y = window.scrollY; render(); window.scrollTo(0, keep ? y : 0);

@@ -12,11 +12,11 @@
     },
     {
      "move": "rea",
-     "text": "Plant-based products bring in younger shoppers who don't buy our dairy tubs."
+     "text": "Oat is the newest thing in the freezer aisle, so it is bound to sell."
     },
     {
      "move": "evi",
-     "text": "Sales of oat milk in supermarkets have doubled in five years."
+     "text": "In our own trial in forty shops last summer, the oat flavour outsold two of our dairy flavours."
     },
     {
      "move": "cou",
@@ -31,17 +31,25 @@
      "text": "A summer launch is a low-risk way to reach a new group of customers."
     }
    ],
-   "weak": 2,
-   "why": "The figure is about oat milk. It says nothing about whether people want oat ice cream, or ours.",
-   "fix": "In our own trial in forty shops last summer, the oat flavour outsold two of our dairy flavours.",
+   "weak": 1,
+   "name": {
+    "kind": "fallacy",
+    "answer": "Appeal to novelty",
+    "others": [
+     "False cause",
+     "Hasty generalisation"
+    ]
+   },
+   "why": "Being new is not a reason to buy. The reasoning has to say who would buy it, and why.",
+   "fix": "Plant-based products bring in younger shoppers who don't buy our dairy tubs.",
    "options": [
     {
-     "text": "A newer report says that oat milk sales have in fact tripled.",
-     "why_not": "A bigger number, but it is still about milk."
+     "text": "None of our competitors has launched one yet this year.",
+     "why_not": "Still an argument from being new, or first."
     },
     {
-     "text": "Everyone in the marketing team is sure that young shoppers will love it.",
-     "why_not": "That is the opinion of the people proposing it. It can't be checked."
+     "text": "Oat is what everybody is talking about at the moment.",
+     "why_not": "Talk is not a reason either. Who would buy it, and why?"
     }
    ]
   },
@@ -67,7 +75,7 @@
     },
     {
      "move": "res",
-     "text": "That competitor has only been on the market for two years."
+     "text": "Their sales manager used to work for us, and nobody here was sorry to see him go."
     },
     {
      "move": "con",
@@ -75,12 +83,20 @@
     }
    ],
    "weak": 4,
-   "why": "It may be true, but it doesn't answer the objection. Why would a customer pay £5 more for a similar lock?",
+   "name": {
+    "kind": "fallacy",
+    "answer": "Ad hominem",
+    "others": [
+     "Straw man",
+     "False dilemma"
+    ]
+   },
+   "why": "It says something about a person and nothing about the lock. Why would a customer pay £5 more for ours?",
    "fix": "Their lock failed the insurers' security test and ours passed, and most bike insurance asks for a lock that has.",
    "options": [
     {
-     "text": "We have been making locks since 1984.",
-     "why_not": "Still beside the point: a long history is no reason to pay £5 more."
+     "text": "Their owner has never even ridden a bike.",
+     "why_not": "Another remark about a person. The lock is still £5 cheaper."
     },
     {
      "text": "Then we should match them at £24.",
@@ -102,7 +118,7 @@
     },
     {
      "move": "evi",
-     "text": "Our London pop-up last December had 1,900 visitors and sold 520 pairs."
+     "text": "Everybody still remembers the queue around the corner at our London pop-up last December."
     },
     {
      "move": "cou",
@@ -114,20 +130,28 @@
     },
     {
      "move": "con",
-     "text": "So the Manchester pop-up will pay for itself."
+     "text": "So a four-week pop-up in Manchester is worth the risk."
     }
    ],
-   "weak": 5,
-   "why": "The conclusion is too sure. One good month in London makes Manchester likely to work, not certain.",
-   "fix": "So a four-week pop-up in Manchester is worth the risk, and its sales will tell us whether to open more.",
+   "weak": 2,
+   "name": {
+    "kind": "bias",
+    "answer": "Availability heuristic",
+    "others": [
+     "Anchoring",
+     "Hindsight bias"
+    ]
+   },
+   "why": "One memorable queue is standing in for the numbers. How many people came, and how many bought?",
+   "fix": "Our London pop-up last December had 1,900 visitors in four weeks and sold 520 pairs.",
    "options": [
     {
-     "text": "So the Manchester pop-up cannot fail.",
-     "why_not": "Even more certain, on the same evidence."
+     "text": "The photos of that queue got 40,000 likes.",
+     "why_not": "Still the vivid picture. Likes are not pairs sold."
     },
     {
-     "text": "So we should look at the idea again next year.",
-     "why_not": "The argument supports acting now. This conclusion walks away from it."
+     "text": "I have a very good feeling about Manchester.",
+     "why_not": "A feeling is not evidence."
     }
    ]
   },
@@ -141,7 +165,7 @@
     },
     {
      "move": "rea",
-     "text": "Subscriptions are what other food companies are doing at the moment."
+     "text": "A subscription brings in money every month, and tells us in advance how much to make."
     },
     {
      "move": "evi",
@@ -157,20 +181,28 @@
     },
     {
      "move": "con",
-     "text": "A subscription is worth launching alongside the shops."
+     "text": "Either we launch the subscription this year, or we will be out of business in five."
     }
    ],
-   "weak": 1,
-   "why": "What other companies do is not a reason. The reasoning has to say why a subscription would be good for this company.",
-   "fix": "A subscription brings in money every month, and tells us in advance how much to make.",
+   "weak": 5,
+   "name": {
+    "kind": "fallacy",
+    "answer": "False dilemma",
+    "others": [
+     "Slippery slope",
+     "Appeal to tradition"
+    ]
+   },
+   "why": "There are more than two futures. The argument showed that a subscription is worth trying, not that the company dies without one.",
+   "fix": "A subscription is worth launching alongside the shops.",
    "options": [
     {
-     "text": "Subscriptions are the future of shopping.",
-     "why_not": "A slogan, not a reason. It still doesn't say what the company gains."
+     "text": "We subscribe, or we die.",
+     "why_not": "The same two options, in fewer words."
     },
     {
-     "text": "Three of our competitors launched a subscription last year.",
-     "why_not": "More detail on what others do, and still no reason why it suits us."
+     "text": "So we should stop selling in shops altogether.",
+     "why_not": "The argument was for a subscription as well as the shops, not instead of them."
     }
    ]
   }
