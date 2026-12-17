@@ -1,0 +1,14 @@
+{
+ "name": "Six Hundred Guests",
+ "story": "Your company has accidentally invited 600 people to a product launch at a venue that holds 250. All 600 have accepted. Several have already booked flights they can't cancel. The event is tomorrow.",
+ "requirements": [
+  "Nobody can be uninvited.",
+  "The venue cannot be changed.",
+  "The CEO will give only one presentation.",
+  "Everyone must try the product personally.",
+  "You have €2,000 left.",
+  "Nobody must find out that a mistake was made."
+ ],
+ "challenge": "A journalist arrives at the wrong time and sees 200 people leaving. What do your staff tell her?",
+ "approach": "Tonight every guest gets a message with their 'premiere': morning, afternoon or evening, 200 people each. The CEO presents once, at the afternoon premiere, and it is filmed; the other two open with the film and a live welcome from the product team. Every premiere ends at the same tables, where guests try the product. The €2,000 goes on three colours of wristband and printed programmes, so that three sittings look like a plan and not like a rescue."
+}

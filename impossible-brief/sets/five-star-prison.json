@@ -1,0 +1,14 @@
+{
+ "name": "The Five-Star Prison",
+ "story": "A luxury hotel chain has bought a former prison in Brandenburg. The building is protected, so most structural changes are forbidden. The owners want guests to feel that they are staying somewhere exclusive, without feeling that they are serving a sentence. Design the guest room.",
+ "requirements": [
+  "The original cell doors must remain.",
+  "The windows cannot be enlarged.",
+  "The room must sleep two adults.",
+  "Guests must have complete privacy in the bathroom.",
+  "The room must be quiet: the doors are steel and the corridors echo.",
+  "The original prison character must be preserved."
+ ],
+ "challenge": "A guest wakes up at three in the morning and can't remember where they are. What is the first thing they see?",
+ "approach": "Each guest room is two neighbouring cells: one to sleep in, one as the bathroom, so privacy is a whole second door. A small private lobby, built in the wide corridor in front of the two doors, joins them without touching a wall. The steel doors stay, lined on the inside with oak and felt, which also kills the echo. The small window gets a deep, lit frame, like a painting. Prison character comes from what guests touch (the key, the hatch, the numbers on the door), not from what they see at three in the morning."
+}

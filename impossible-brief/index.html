@@ -7,7 +7,7 @@
 <title>The Impossible Brief</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* A client's brief pinned to a board: six numbered wishes down the left, each with a promise button, the clock and three sealed hints on the right.
+/* A client's brief: the story and the clock on the left, six numbered requirements on the right. Nothing to tap but the clock.
    Built for a projector first (large type, one screen per stage), and it folds to one column on a phone. */
 :root{
   --bg:#EDF0F2; --paper:#FFFFFF; --ink:#16202A; --muted:#56626E; --line:#D3DAE0;
@@ -39,11 +39,11 @@ p{margin:0 0 .7em;max-width:64ch}
 .btn.big{font-size:1.1em;padding:.75em 1.4em}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.rule{border-left:4px solid var(--accent);padding:.1em 0 .1em .8em;margin:.9em 0;font-weight:600;max-width:60ch}
+.rule{border-left:4px solid var(--accent);padding:.1em 0 .1em .8em;margin:1em 0 1.1em;font-weight:700;font-size:1.2em;max-width:60ch}
 
 /* requirements */
 ol.reqs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-ol.reqs li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.55em .8em}
+ol.reqs li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.55em .8em}
 ol.reqs .n{font-family:var(--mono);font-weight:600;color:var(--accent);font-size:1.1em;min-width:1.3em;text-align:center}
 ol.reqs li.picked{border-color:var(--accent);background:var(--tint)}
 .pick{border:1px solid var(--line);background:transparent;border-radius:9px;padding:.4em .75em;font-size:.8em;font-weight:600;white-space:nowrap}
@@ -89,18 +89,12 @@ details p{margin:.6em 0 0}
 <script>
 /* The built-in example. A set from ?set=<slug> (sets/<slug>.json) has the same shape. */
 var EXAMPLE = {
-  name: "Last Stop",
-  story: "A passenger on Berlin's night bus has woken up at the terminus for the third Friday in a row. The bus company wants a quiet way to wake people just before their stop. Your team has six minutes to pitch a design.",
-  requirements: ["No smartphone needed.", "No alarm that others can hear.", "Works without reading German.", "No extra work for the driver.",
-    "Works when several passengers want different stops.", "Nobody has to carry a device, or give one back."],
-  hints: [
-    {title: "Where does the passenger already touch the bus?", body: "Think about the seat, the armrest and the backrest. Which surface could send a signal to one person only?"},
-    {title: "What does the bus already know?", body: "The next-stop display already follows the route. Could the same signal that changes the display do a second job?"},
-    {title: "What happens when somebody moves?", body: "A choice could belong to a seat. Decide how it is cancelled, and how the next person sets it again."}],
+  name: "The Berlin Night Bus",
+  story: "The BVG has received hundreds of complaints about passengers falling asleep on night buses and missing their stops. One passenger travelling home to Friedrichshain recently woke up in Spandau for the third time this month. Your design agency has been asked for a solution. Unfortunately, the BVG has already spent most of this year's innovation budget.",
+  requirements: ["Cost less than €10 per passenger.", "Work without a smartphone.", "Avoid disturbing other passengers.", "Work for tourists who speak no German.",
+    "Be resistant to vandalism.", "Work for people who are absolutely hammered."],
   challenge: "Two passengers swap seats halfway home. Who gets woken up?",
-  approach: "Each seat has a simple route strip with numbered stops, and the same numbers appear on the overhead display. The passenger taps a stop, and the seat shakes gently, again and again, just before the bus arrives there. A sensor clears the choice when the passenger stands up, and a small light asks the next passenger to choose. Anyone who changes seat has to choose again. It does nothing for passengers who are standing.",
-  check: ["The seat is the device.", "Vibration in one seat only.", "Numbers and a route strip, no words.", "The seat listens to the bus's own stop signal.",
-    "Each seat keeps its own stop.", "Nothing leaves the bus."]
+  approach: "Every seat has a strip of numbered stops, and the same numbers appear on the display above. You press your number, and the seat shakes just before the bus gets there. It keeps shaking until you stand up. The strip is flat, with nothing to pull off, and it costs the BVG once per seat, not once per passenger. Anyone who changes seat has to press again, which is the weak spot at four in the morning."
 };
 var Q = new URLSearchParams(location.search), SLUG = (Q.get("set") || "").toLowerCase(), TEACHER = Q.has("teacher");
 var MINUTES = Math.min(20, Math.max(0, parseInt(Q.get("minutes"), 10) || 0));
@@ -108,105 +102,63 @@ var D = null, S = null, tick = null, KEY = "impossible-brief:" + (SLUG || "examp
 var app = document.getElementById("app");
 function esc(s){return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
-function fresh(){return {stage:"intro", deadline:null, timer:true, picked:[], hints:[false,false,false], verdict:{}}}
-function load(){try{var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.stage && Array.isArray(s.hints) && Array.isArray(s.picked)) return s}catch(e){} return fresh()}
+function fresh(){return {v:2, stage:"brief", deadline:null, asked:false}}
+function load(){try{var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.v === 2 && s.stage) return s}catch(e){} return fresh()}
 function mins(){return MINUTES || D.minutes || 6}
-function valid(d){return d && typeof d.name === "string" && typeof d.story === "string" && Array.isArray(d.requirements) && d.requirements.length === 6
-  && Array.isArray(d.hints) && d.hints.length === 3 && typeof d.challenge === "string" && typeof d.approach === "string"}
-
-function reqList(mode){   // mode: "read" | "design" | "pitch" | "result"
-  return '<ol class="reqs">' + D.requirements.map(function(t, i){
-    var on = S.picked.indexOf(i) >= 0, v = S.verdict[i], cls = "", right = "";
-    if(mode === "design"){cls = on ? "picked" : ""; right = '<button class="pick' + (on ? " on" : "") + '" data-pick="' + i + '" aria-pressed="' + on + '">' + (on ? "✓ We promise" : "Promise this") + '</button>'}
-    else if(mode !== "read" && !on){cls = "dropped"; right = '<span class="tag">Not promised</span>'}
-    else if(mode === "pitch"){cls = v || ""; right = '<span class="vd"><button class="m' + (v === "met" ? " on" : "") + '" data-v="met" data-i="' + i + '" aria-pressed="' + (v === "met") + '">Kept</button><button class="u' + (v === "unmet" ? " on" : "") + '" data-v="unmet" data-i="' + i + '" aria-pressed="' + (v === "unmet") + '">Broken</button></span>'}
-    else if(mode === "result"){cls = v; right = '<span class="tag">' + (v === "met" ? "Kept" : "Broken") + '</span>'}
-    return '<li class="' + cls + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(t) + '</span>' + right + '</li>';
-  }).join("") + '</ol>';
-}
+function valid(d){return d && typeof d.name === "string" && typeof d.story === "string" && Array.isArray(d.requirements) && d.requirements.length >= 4
+  && typeof d.challenge === "string" && typeof d.approach === "string"}
+function reqs(){return '<ol class="reqs">' + D.requirements.map(function(t, i){return '<li><span class="n">' + (i + 1) + '</span><span class="t">' + esc(t) + '</span></li>'}).join("") + '</ol>'}
 function head(){return '<div class="kicker">The Impossible Brief</div><h1>' + esc(D.name) + '</h1>'}
-function need(){return D.min_promises || 4}
-function clockText(){
-  if(!S.timer || !S.deadline) return "";
-  var left = Math.ceil((S.deadline - Date.now()) / 1000);
-  if(left <= 0) return "over";
-  return Math.floor(left / 60) + ":" + ("0" + left % 60).slice(-2);
-}
 function paintClock(){
   var el = document.getElementById("clock"); if(!el) return;
-  var t = clockText();
-  if(t === "over"){el.className = "clock over"; el.textContent = "Time to pitch"} else {el.className = "clock"; el.textContent = t}
+  var left = Math.ceil((S.deadline - Date.now()) / 1000);
+  if(left <= 0){el.className = "clock over"; el.textContent = "Time to pitch"}
+  else {el.className = "clock"; el.textContent = Math.floor(left / 60) + ":" + ("0" + left % 60).slice(-2)}
 }
-var RULE = "The client wants six things, and you can't deliver them all. Choose the ones you promise, at least ";
-
 function render(){
   clearInterval(tick);
   if(TEACHER) return renderTeacher();
-  var h = "", n = S.picked.length;
-  if(S.stage === "intro"){
+  var h;
+  if(S.stage === "brief"){
     h = head() + '<div class="grid"><div><p class="story">' + esc(D.story) + '</p>'
-      + '<p class="rule">' + RULE + need() + '. A promise you keep scores a point. A promise you break loses one.</p>'
-      + '<div class="row"><button class="btn big" data-go="start">Start the ' + mins() + ' minutes</button><button class="btn ghost" data-go="notimer">Start without a clock</button></div></div>'
-      + '<div><div class="kicker" style="margin-bottom:8px">The client wants</div>' + reqList("read") + '</div></div>'
-      + '<p class="foot">Groups of two to four. You pitch out loud; nothing is written down. Three hints are waiting if you get stuck.</p>';
-  } else if(S.stage === "design"){
-    h = head() + '<div class="grid"><div><p class="story">' + esc(D.story) + '</p><div class="kicker" style="margin-bottom:8px">The client wants · you promise ' + n + '</div>' + reqList("design")
-      + '<p class="foot">Promise at least ' + need() + '. You can change your promises until you pitch.</p></div>'
-      + '<div class="side">' + (S.timer ? '<div id="clock" class="clock" aria-live="off"></div>' : "")
-      + '<div><div class="kicker" style="margin-bottom:8px">Stuck? Hints</div><div class="hints">'
-      + D.hints.map(function(x, i){return S.hints[i]
-          ? '<div class="hint open"><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p></div>'
-          : '<div class="hint"><h3>' + esc(x.title) + '</h3><div><button class="btn ghost small" data-hint="' + i + '">Open</button></div></div>'}).join("")
-      + '</div></div><button class="btn big" data-go="pitch"' + (n >= need() ? "" : " disabled") + '>We\'re ready to pitch</button>'
-      + (n >= need() ? "" : '<p class="foot" style="margin:0">' + (need() - n) + ' more to promise first.</p>') + '</div></div>';
-  } else if(S.stage === "pitch"){
-    var done = S.picked.every(function(i){return S.verdict[i]});
-    h = head() + '<div class="grid"><div><div class="card" style="margin-bottom:14px"><h2>Pitch it: 45 seconds</h2>'
-      + '<p style="margin:0">The group next to you is the client (or one of you, if nobody is free). Clients: for each promise, did the idea you heard keep it? Say <b>Kept</b> or <b>Broken</b>. The team may fix a weak spot out loud before you decide.</p></div>'
-      + reqList("pitch") + '</div>'
-      + '<div class="side"><div><div class="kicker" style="margin-bottom:8px">The client asks</div><div class="client">' + esc(D.challenge) + '</div></div>'
-      + '<div class="row"><button class="btn big" data-go="result"' + (done ? "" : " disabled") + '>Show the score</button><button class="btn ghost" data-go="design">Back to the brief</button></div>'
-      + (done ? "" : '<p class="foot" style="margin:0">Every promise needs a verdict first.</p>') + '</div></div>';
+      + '<p class="rule">You may sacrifice ONE requirement.<br>You have ' + mins() + ' minutes.</p>'
+      + (S.deadline ? '<div id="clock" class="clock"></div><div class="row" style="margin-top:16px"><button class="btn big" data-go="pitch">Time to pitch</button></div>'
+                    : '<div class="row"><button class="btn big" data-go="start">Start the clock</button><button class="btn ghost" data-go="pitch">Skip to the pitch</button></div>')
+      + '</div><div><div class="kicker" style="margin-bottom:8px">Your solution must</div>' + reqs() + '</div></div>';
   } else {
-    var kept = 0; S.picked.forEach(function(i){if(S.verdict[i] === "met") kept++});
-    var broken = n - kept, pts = kept - broken;
-    h = head() + '<div class="grid"><div class="side"><div><div class="score">' + (pts < 0 ? "−" + (-pts) : pts) + '<small> point' + (pts === 1 ? "" : "s") + '</small></div>'
-      + '<div class="sum" style="margin-top:10px"><span>' + n + ' promised</span><span>' + kept + ' kept</span><span>' + broken + ' broken</span></div></div>'
-      + '<div><span class="badge ' + (broken ? "no" : "yes") + '">' + (broken ? "The client has questions" : n === 6 ? "The impossible brief, delivered" : "Every promise kept") + '</span></div>'
-      + '<details><summary>One possible approach</summary><p>' + esc(D.approach) + '</p><p class="foot" style="margin-top:.6em">Yours doesn\'t have to look like this. It is one way that works.</p></details>'
-      + '<div class="row"><button class="btn ghost" data-go="pitch">Change the verdicts</button><button class="btn ghost" data-go="again">Start again</button></div></div>'
-      + '<div>' + reqList("result") + '</div></div>';
+    h = head() + '<div class="grid"><div class="side"><div class="card"><h2>Pitch it: 45 seconds</h2>'
+      + '<p style="margin:0">Say what you would build, which requirement you sacrificed, and why the client can live without it. The other groups are the client.</p></div>'
+      + (S.asked ? '<div><div class="kicker" style="margin-bottom:8px">The client has one question</div><div class="client">' + esc(D.challenge) + '</div></div>'
+                 : '<div class="row"><button class="btn big" data-go="ask">The client has one question</button></div>')
+      + '<details><summary>One possible answer</summary><p>' + esc(D.approach) + '</p><p class="foot" style="margin-top:.6em">One way of many. Yours may well be better.</p></details>'
+      + '<div class="row"><button class="btn ghost" data-go="brief">Back to the brief</button><button class="btn ghost" data-go="again">Start again</button></div></div>'
+      + '<div><div class="kicker" style="margin-bottom:8px">Your solution must</div>' + reqs() + '</div></div>';
   }
   app.innerHTML = h;
-  if(S.stage === "design" && S.timer){paintClock(); tick = setInterval(paintClock, 500)}
+  if(S.stage === "brief" && S.deadline){paintClock(); tick = setInterval(paintClock, 500)}
 }
 function renderTeacher(){
   var link = location.pathname + (SLUG ? "?set=" + encodeURIComponent(SLUG) : "");
   app.innerHTML = '<div class="kicker">The Impossible Brief · for the teacher</div><h1>' + esc(D.name) + '</h1>'
     + '<div class="grid"><div class="side"><div class="card"><h2>How to run it (about ten minutes)</h2><ol class="teach">'
-    + '<li>Groups of two to four, one phone or laptop per group, or the whole class from the projector. <a href="' + esc(link) + '">Open the students\' page</a>.</li>'
-    + '<li>Read the brief aloud, then start the clock: six minutes to invent a solution. Groups choose which of the client\'s six wishes they promise to deliver, at least four. Hints are free.</li>'
-    + '<li>Each group pitches for 45 seconds to the group next to it. The listening group is the client, asks the client\'s question below and says Kept or Broken for each promise. A kept promise is a point; a broken one loses a point.</li>'
-    + '<li>On the projector: two or three groups pitch, and the class calls Kept or Broken for each promise.</li>'
-    + '<li>Nothing is written down. The points are a game score only.</li></ol>'
+    + '<li>Put the brief on the projector and read it aloud. <a href="' + esc(link) + '">Open the students\' page</a>.</li>'
+    + '<li>Groups of two to four. Start the clock: six minutes to invent a solution. They may sacrifice one requirement.</li>'
+    + '<li>Two or three groups pitch for 45 seconds each: what they would build, what they sacrificed, and why the client can live without it.</li>'
+    + '<li>After a pitch, reveal the client\'s question and let the group answer it on the spot.</li>'
+    + '<li>Nothing is written down and nothing is scored.</li></ol>'
     + '<p class="foot" style="margin:0">Add <code>&amp;minutes=8</code> to the students\' link for a longer clock.</p></div>'
     + '<div class="card"><h2>The client\'s question</h2><p style="margin:0" class="client">' + esc(D.challenge) + '</p></div>'
-    + '<div class="card"><h2>One possible approach</h2><p style="margin:0">' + esc(D.approach) + '</p></div></div>'
-    + '<div><ol class="reqs">' + D.requirements.map(function(t, i){return '<li style="grid-template-columns:auto minmax(0,1fr)"><span class="n">' + (i + 1) + '</span><span><span class="t">' + esc(t) + '</span>'
-        + (D.check && D.check[i] ? '<br><span class="foot">' + esc(D.check[i]) + '</span>' : "") + '</span></li>'}).join("") + '</ol>'
-    + '<div class="hints" style="margin-top:14px">' + D.hints.map(function(x){return '<div class="hint open"><h3>' + esc(x.title) + '</h3><p>' + esc(x.body) + '</p></div>'}).join("") + '</div></div></div>';
+    + '<div class="card"><h2>One possible answer</h2><p style="margin:0">' + esc(D.approach) + '</p></div></div>'
+    + '<div><p class="story">' + esc(D.story) + '</p>' + reqs() + '</div></div>';
 }
 app.addEventListener("click", function(e){
   var b = e.target.closest("button"); if(!b || b.disabled) return;
   var go = b.getAttribute("data-go");
-  if(go === "start" || go === "notimer"){S.stage = "design"; S.timer = go === "start"; S.deadline = Date.now() + mins() * 60000}
-  else if(go === "pitch"){if(S.picked.length < need()) return; S.stage = "pitch"}
-  else if(go === "design"){S.stage = "design"}
-  else if(go === "result"){S.stage = "result"}
-  else if(go === "again"){if(!confirm("Start again? This clears your promises and the verdicts.")) return; S = fresh()}
-  else if(b.hasAttribute("data-pick")){var i = +b.getAttribute("data-pick"), at = S.picked.indexOf(i); if(at >= 0) S.picked.splice(at, 1); else {S.picked.push(i); S.picked.sort()} delete S.verdict[i]}
-  else if(b.hasAttribute("data-hint")){S.hints[+b.getAttribute("data-hint")] = true}
-  else if(b.hasAttribute("data-v")){var k = +b.getAttribute("data-i"), v = b.getAttribute("data-v"); if(S.verdict[k] === v) delete S.verdict[k]; else S.verdict[k] = v}
+  if(go === "start"){S.deadline = Date.now() + mins() * 60000}
+  else if(go === "pitch"){S.stage = "pitch"}
+  else if(go === "brief"){S.stage = "brief"}
+  else if(go === "ask"){S.asked = true}
+  else if(go === "again"){S = fresh()}
   else return;
   save(); render();
 });

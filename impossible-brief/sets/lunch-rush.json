@@ -1,36 +1,14 @@
 {
  "name": "The Lunch Rush",
- "story": "Crumb & Kettle, a tiny café next to the station, promised office workers 'your lunch in three minutes'. At half past twelve the queue is out of the door and the regulars are walking away. Your team has six minutes to pitch a new way to collect lunch.",
+ "story": "Crumb & Kettle is a café the size of a parking space, next to the station. Its owner has promised 'your lunch in three minutes' and had it printed on 5,000 cups before trying it. At half past twelve the queue reaches the bus stop. Your team has been asked to make the cups true.",
  "requirements": [
-  "No extra staff.",
-  "No extra space: the shop is 20 square metres.",
+  "No extra staff: there are two, and one is the owner's nephew.",
+  "No extra space.",
   "People who walk in without an order are still served.",
-  "An order made in advance is in the customer's hand within three minutes of arriving.",
-  "No app to download.",
-  "Every customer still speaks to a person."
- ],
- "hints": [
-  {
-   "title": "When is the food made?",
-   "body": "Most of the wait is making, not paying. What could be made, or half made, before the customer arrives?"
-  },
-  {
-   "title": "Who is in the queue?",
-   "body": "The queue mixes people who know what they want with people who are still choosing. Do they have to stand in the same line?"
-  },
-  {
-   "title": "How does an order arrive without an app?",
-   "body": "People already send texts and messages every day. Which of those needs nothing new on their phone?"
-  }
+  "A lunch ordered in advance is in the customer's hand within three minutes.",
+  "No app: the owner doesn't trust them.",
+  "Every customer still gets a hello from a human being."
  ],
  "challenge": "Forty people all order for 12:30. What happens at 12:31?",
- "approach": "Customers text their order before 11:30 and choose a ten-minute collection slot; each slot takes twelve orders, then closes. Orders are made before the rush and wait on a shelf by the door, labelled with first names. The person at the till hands each bag over and says hello. Walk-ins queue at the counter for a short 'ready now' menu between 12 and 2. The slot limit is what stops everyone arriving at 12:30.",
- "check": [
-  "Making moves to the quiet hour before noon; the same two people.",
-  "One shelf by the door, nothing else added.",
-  "The counter stays open, with a shorter menu at the peak.",
-  "The bag is already made and labelled.",
-  "Ordinary text messages.",
-  "The person at the till hands over every bag."
- ]
+ "approach": "Customers text their order before 11:30 and choose a ten-minute slot; each slot takes twelve orders and then closes. The lunches are made before the rush and wait on a shelf by the door, with first names on the bags. The nephew hands over every bag and says hello. Walk-ins queue at the counter for a short 'ready now' menu. The slot limit is what stops everyone arriving at 12:30."
 }

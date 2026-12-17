@@ -1,0 +1,14 @@
+{
+ "name": "Sixty Seconds",
+ "story": "Your company has announced that every customer service call will be answered by a human being within 60 seconds. Unfortunately, the CEO announced this in a television interview, without asking anybody. At the moment the average wait is eleven minutes.",
+ "requirements": [
+  "No extra permanent employees.",
+  "No answers written by AI.",
+  "No outsourcing outside the EU.",
+  "No shorter opening hours.",
+  "No price rises.",
+  "It has to work within four weeks."
+ ],
+ "challenge": "It is Monday, nine o'clock, and 400 people ring at the same time. What happens to caller number 400?",
+ "approach": "Answering is not the same as solving. Everyone in the company, the CEO included, takes two hours a week on a front line that picks up within 60 seconds, takes the name and the problem, and books a call back from a specialist at a time the customer chooses. Students on short contracts cover the Monday peak. A new page for the three commonest questions takes some callers away altogether. The weak spot is caller 400: the promise holds only if the rota is honest about Mondays."
+}

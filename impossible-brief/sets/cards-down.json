@@ -1,36 +1,14 @@
 {
  "name": "Cards Down",
- "story": "Saturday, eight o'clock. The card machines at Mara's, a packed 120-seat restaurant, have just stopped working, and nobody knows for how long. Forty tables are eating, and most guests carry no cash. Your team has six minutes to pitch a plan for the rest of the night.",
+ "story": "Saturday, eight o'clock. The card machines at Mara's, a packed 120-seat restaurant, have just died, and most guests carry no cash. The owner is on holiday in the Maldives and has sent one message: 'Sort it. Nobody leaves without paying, and nobody leaves unhappy.'",
  "requirements": [
   "Nobody is asked to leave ID, a phone or a watch behind.",
   "No card numbers are written down or photographed.",
-  "Guests with no cash can still settle the bill.",
+  "Guests with no cash can still pay.",
   "The kitchen keeps serving until closing time.",
   "No more than one extra minute of a waiter's time per table.",
-  "Tomorrow, the restaurant can show who owes what."
- ],
- "hints": [
-  {
-   "title": "What still works?",
-   "body": "The card machines are down, but phones, the internet and the banks are not. How do people send each other money?"
-  },
-  {
-   "title": "What do you already know about your guests?",
-   "body": "Most of them booked a table. What did they give you when they booked?"
-  },
-  {
-   "title": "Why would anyone come back to pay?",
-   "body": "Think about trust, and a small reason to return, before you think about threats."
-  }
+  "By morning, the owner can see who owes what."
  ],
  "challenge": "A table of eight tourists is flying home at six tomorrow morning. How do they pay?",
- "approach": "Every printed bill gets a number and a code to scan for a bank transfer, which guests can make at the table. Anyone who can't is sent a payment link by text or email, using the contact from their booking, to pay within 48 hours; the waiter writes the bill number next to the booking. Guests who pay later get a free dessert next time. The tourists pay by link before they board: it runs online and doesn't need the card machines.",
- "check": [
-  "The booking contact is the only thing kept.",
-  "Transfers and links: no card is handled by staff.",
-  "A transfer at the table, or a link to pay later.",
-  "Nothing changes in the kitchen.",
-  "One code on the bill, one note against the booking.",
-  "Bill numbers matched to bookings."
- ]
+ "approach": "Every printed bill gets a number and a code to scan for a bank transfer, which guests can make at the table. Anyone who can't is sent a payment link, using the phone number or email from their booking, to pay within 48 hours; the waiter writes the bill number next to the booking. Guests who pay later get a free dessert next time. The tourists pay by link at the airport: it runs online and doesn't need the card machines."
 }
