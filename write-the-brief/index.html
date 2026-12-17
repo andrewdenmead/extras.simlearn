@@ -127,7 +127,7 @@ function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
 function fresh(){return {stage:"choose", picked:[], deadline:null, deadline2:null, team:"", idea:""}}
 function post(){   // what the group pastes into the Moodle forum: a picture prompt the teacher (or the group) can give to an image maker as it is
   return "TEAM: " + (S.team.trim() || "(no name)") + "\n\nMake one clear, realistic picture of this design in use. No text or labels in the picture.\n\n" + D.scene
-    + "\n\nOur design: " + S.idea.trim() + "\n\nIt must:\n" + S.picked.map(function(i){return "- " + D.wishes[i]}).join("\n");
+    + "\n\nOur design: " + S.idea.trim() + "\n\nThe requirements it has to meet:\n" + S.picked.map(function(i){return "- " + D.wishes[i]}).join("\n");
 }
 function load(){try{var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.stage && Array.isArray(s.picked)) return s}catch(e){} return fresh()}
 function paintClock(){
